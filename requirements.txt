@@ -1,0 +1,31 @@
+# IssuePilot V2: pinned, tested together on 2026-12-12 (Python 3.12, CPU, macOS arm64).
+#
+# Google Colab: do NOT `pip install -r requirements.txt`. Colab ships its own CUDA torch,
+# numpy, pandas, scikit-learn, scipy, matplotlib and pyarrow; the notebook installs only the
+# packages marked [colab].
+# Local: python3.12 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+# The GitHub Action needs far less: see action/requirements.txt (no torch).
+
+torch==2.15.0
+transformers==5.27.1        # [colab]
+tokenizers==0.23.3
+huggingface-hub==2.7.0
+
+numpy==2.5.5
+pandas==3.1.2
+pyarrow==26.0.1
+scipy==1.18.1
+scikit-learn==1.10.0
+matplotlib==3.11.2
+requests==2.34.2
+pyyaml==6.0.3
+
+onnx==1.23.2                # [colab]
+onnxruntime==1.32.0         # [colab]
+onnxscript==0.7.2           # [colab]  imported by torch.onnx
+
+# notebook generation / tests
+nbformat==5.11.1
+nbclient==0.11.0
+ipykernel
+pytest

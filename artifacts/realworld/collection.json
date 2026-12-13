@@ -1,0 +1,143 @@
+{
+ "seed": 20261213,
+ "per_class": 6,
+ "created_window": [
+  "2024-01-01",
+  "2026-11-30"
+ ],
+ "repos": {
+  "tokio-rs/tokio": {
+   "bug": [
+    "C-bug"
+   ],
+   "feature": [
+    "C-feature-request",
+    "C-enhancement"
+   ],
+   "question": [
+    "C-question"
+   ]
+  },
+  "python-poetry/poetry": {
+   "bug": [
+    "kind/bug"
+   ],
+   "feature": [
+    "kind/feature",
+    "kind/enhancement"
+   ],
+   "question": [
+    "kind/question"
+   ]
+  },
+  "nlohmann/json": {
+   "bug": [
+    "kind: bug"
+   ],
+   "feature": [
+    "kind: enhancement/improvement"
+   ],
+   "question": [
+    "kind: question"
+   ]
+  },
+  "gohugoio/hugo": {
+   "bug": [
+    "Bug"
+   ],
+   "feature": [
+    "Enhancement"
+   ],
+   "question": [
+    "Question"
+   ]
+  },
+  "rubocop/rubocop": {
+   "bug": [
+    "bug"
+   ],
+   "feature": [
+    "feature request",
+    "enhancement"
+   ],
+   "question": [
+    "question"
+   ]
+  },
+  "axios/axios": {
+   "bug": [
+    "issue::bug"
+   ],
+   "feature": [
+    "issue::feature",
+    "issue::enhancement"
+   ],
+   "question": [
+    "issue::question"
+   ]
+  },
+  "Alamofire/Alamofire": {
+   "bug": [
+    "bug"
+   ],
+   "feature": [
+    "feature request",
+    "enhancement"
+   ],
+   "question": [
+    "question",
+    "support"
+   ]
+  },
+  "pydantic/pydantic": {
+   "bug": [
+    "bug V2",
+    "bug V1"
+   ],
+   "feature": [
+    "feature request"
+   ],
+   "question": [
+    "question"
+   ]
+  },
+  "tauri-apps/tauri": {
+   "bug": [
+    "type: bug"
+   ],
+   "feature": [
+    "type: feature request"
+   ],
+   "question": [
+    "type: question"
+   ]
+  },
+  "jestjs/jest": {
+   "bug": [
+    ":bug: Bug"
+   ],
+   "feature": [
+    ":rocket: Feature Request",
+    ":rocket: Enhancement"
+   ],
+   "question": [
+    ":speech_balloon: Question"
+   ]
+  },
+  "spring-projects/spring-boot": {
+   "bug": [
+    "type: bug"
+   ],
+   "feature": [
+    "type: enhancement"
+   ]
+  }
+ },
+ "n_scored": 227,
+ "n_ambiguous": 7,
+ "sha256": "f185f802f7583adb7c082d6b71a5cf45825cd1daac07a7cb129a8203d05a8d91",
+ "max_walk": 60,
+ "n_random_sample": 173,
+ "n_maintainer_sample": 115,
+ "collected_at": "2026-12-13T19:37:22Z"
+}

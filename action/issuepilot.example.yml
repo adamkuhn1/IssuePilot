@@ -1,0 +1,7 @@
+# Optional: copy to .github/issuepilot.yml in the target repository.
+labels:                 # IssuePilot class -> the label name used in *this* repository
+  bug: bug
+  feature: enhancement
+  question: question
+skip_bots: true
+# The mode (suggest / balanced / strict) is set in the workflow file, not here.

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.issuepilot_v2/
+.DS_Store
+.env*
+# data and model files live on Google Drive / GitHub releases, not in git
+*.parquet
+*.npz
+*.pt
+*.onnx
+*.tar.gz
+artifacts/local_replica/

@@ -1,0 +1,18 @@
+# .github/workflows/issuepilot.yml — copy this file into the repository you want to triage.
+# Default: suggestions only (prediction + confidence in the run's summary); nothing is changed.
+name: IssuePilot
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: read       # change to `write` if you opt in to labels (mode) or comments below
+  contents: read     # read the optional .github/issuepilot.yml
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: adamkuhn1/IssuePilot/action@COMMIT_SHA   # pin a full commit SHA
+        # with:
+        #   mode: strict        # opt in: apply a label above the 95%-precision thresholds (balanced = 90%)
+        #   comment: "true"     # opt in: post one suggestion comment when fairly confident
