@@ -225,3 +225,9 @@ archive/      V1 code and the V2 experiment plan, unchanged
 ```
 
 [LEARNING_GUIDE.md](LEARNING_GUIDE.md) explains every component with code, plus interview questions.
+
+## License
+
+The source code is [MIT](LICENSE). The model weights and tokenizer are Apache-2.0 (derived from
+`distilbert-base-uncased`), and the evaluation issues in `artifacts/realworld/` belong to their authors. See
+[docs/LICENSING.md](docs/LICENSING.md).
