@@ -3,8 +3,8 @@
 The README covers using the tool. This document covers how the model was built and evaluated, every
 experiment that was run, and what did not work.
 
-Status key: ✅ executed in Google Colab and checked against the notebook output (`IssuePilot_V2.ipynb` on a T4,
-`IssuePilot_Release.ipynb` on CPU) · 💻 executed locally on CPU.
+Status key: ✅ executed in Google Colab and checked against the notebook output (`notebooks/training.ipynb` on a T4,
+`notebooks/release.ipynb` on CPU) · 💻 executed locally on CPU.
 
 ## 1. Data
 
@@ -98,7 +98,7 @@ V2 fitted them on `val_repo`:
 Two findings: thresholds from 3 repositories do not transfer evenly (too strict for bug, too loose for
 feature), and "strict" in V2 only ever labels features. **Release change (no retraining):** thresholds are
 re-fitted on `val_repo` + `dev_unseen` pooled (7 repositories), fixed by a rule in
-`IssuePilot_Release.ipynb` §3 before the real-world evaluation (✅):
+`notebooks/release.ipynb` §3 before the real-world evaluation (✅):
 
 | shipped thresholds | bug | feature | question |
 |---|---|---|---|
@@ -144,7 +144,7 @@ Colab CPU runtime:
 | **ONNX FP32** | 265.6 MB | **1.85 s** | **298.5 ms** | 660.3 ms | **777 MB** | 76.0% | .054 | 100% |
 | ONNX INT8 | 66.7 MB | 3.53 s | 241.5 ms | 466.3 ms | 541 MB | 75.0% | .076 | 98.5% |
 
-An earlier run in `IssuePilot_V2.ipynb` (a different Colab machine) measured PyTorch 5.77 s / 214.8 ms, FP32
+An earlier run in `notebooks/training.ipynb` (a different Colab machine) measured PyTorch 5.77 s / 214.8 ms, FP32
 1.62 s / 219.6 ms and INT8 0.75 s / 160.3 ms; its peak-memory column was invalid (`ru_maxrss` of a process
 started from the notebook kernel reported the kernel's 4.3 GB; fixed to read `/proc/self/status` VmHWM). The
 ranking is stable across runs; absolute timings are not.
@@ -199,6 +199,25 @@ Baseline on the same 227 issues: TF-IDF + logistic regression (refitted on V2 tr
 | feature | .810 | .756 | .782 | 90 | | feature | 14 | 68 | 8 |
 | question | .684 | .520 | .591 | 50 | | question | 15 | 9 | 26 |
 
+**Demonstration.** Ten issues drawn **at random** (seed 0, not hand-picked) from repositories the model never saw, compared with
+the label the project's maintainers applied:
+
+| issue | maintainer | model | confidence | action (balanced / strict) |
+|---|---|---|---|---|
+| tokio#8073 "Is `tokio::time::Sleep` fused?" | question | question ✓ | 0.69 | suggest only |
+| pydantic#11387 "Helper for simple annotation" | feature | feature ✓ | 0.74 | suggest only |
+| Alamofire#3846 "Authenticator with Swift Concurrency" | question | question ✓ | 0.80 | label (balanced) |
+| axios#6381 "not getting proper stack trace for firebase crashlytics" | question | bug ✗ | 0.84 | suggest only |
+| tokio#8520 "UnixStream::shutdown lacks the NotConnected→Ok normalization" | feature | bug ✗ | 0.71 | suggest only |
+| tauri#16477 "[bug] Windows: bundler keeps the main binary open…" | bug | bug ✓ | 0.55 | suggest only |
+| tauri#13098 "tauri2 and next14 can not access webapi" | question | question ✓ | 0.86 | label (strict) |
+| tauri#12922 "Is tauri mature enough to create Uber clone ?" | question | question ✓ | 0.72 | suggest only |
+| spring-boot#52916 "Test slice TypeExcludeFilter reloads the .includes files…" | bug | bug ✓ | 0.68 | suggest only |
+| Alamofire#3838 "The macOS deployment target … is set to …" | question | bug ✗ | 0.76 | suggest only |
+
+7 of 10 correct; the two that cleared a labelling threshold were both right, and the three mistakes stayed
+suggestions.
+
 * **Per mode and class (all 227):** balanced applied bug 13 (100% right), feature 53 (96.2%), question 7
   (71.4%); strict applied 2 / 11 / 1, all right. Labels are applied mostly for features; balanced recall of bug
   is 15% and of question 10%.
@@ -227,7 +246,14 @@ Same data, V1 splits (validation from training repositories): DistilBERT .738 ma
 (CI .726–.748), BERT-base .713, TF-IDF .693; ECE .068 → .033 with T = 1.21. V1 and V2 numbers are not directly
 comparable: V2 trains on 20,378 instead of 28,467 issues. V1 code, notebook and documents: `archive/v1/`.
 
-## 10. Not done, on purpose
+## 10. Live integration (✅ GitHub-hosted runners)
+
+The published Action and model were tested on a public sandbox repository: classification in every mode,
+labelling, abstention, preservation of human labels, idempotent re-runs, one-time comments, hostile input, and
+failure on a wrong checksum, a missing model or missing permissions. A job took 15–25 s (median 20 s). Two
+logging bugs were found and fixed. Run links and timings: [LIVE_TEST.md](LIVE_TEST.md).
+
+## 11. Not done, on purpose
 
 Larger models (RoBERTa/DeBERTa), LoRA, ensembles, hyper-parameter sweeps, longer inputs, re-collection,
 relabelling from model output, LLM labels.

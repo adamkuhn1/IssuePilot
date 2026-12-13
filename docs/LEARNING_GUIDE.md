@@ -29,7 +29,8 @@ for every choice), .724 (development) and .710 on a final test scored once (76.5
 .015. On 227 issues from 11 repositories never used in any version it scored macro-F1 .721 and 74.9% accuracy
 (TF-IDF: .629 / 68.7%); on the 115 of them labelled by a maintainer, 79.1% accuracy, and `balanced` mode labelled
 35.7% of those with 95.1% of labels right. It ships as ONNX FP32 because INT8 failed the release gate. Learned
-priority never beat logistic regression and is not shipped.
+priority never beat logistic regression and is not shipped. The Action was then tested live on GitHub-hosted runners
+(21 scenarios, 15–25 s per job; [LIVE_TEST.md](LIVE_TEST.md)), which found and fixed two logging bugs.
 
 ---
 

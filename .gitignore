@@ -12,3 +12,4 @@ __pycache__/
 *.onnx
 *.tar.gz
 artifacts/local_replica/
+.ipynb_checkpoints/
