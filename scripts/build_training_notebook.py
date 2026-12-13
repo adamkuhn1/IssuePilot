@@ -1,9 +1,9 @@
-"""Generate IssuePilot_V2.ipynb.
+"""Generate notebooks/training.ipynb.
 
 The notebook embeds an exact, hash-stamped copy of `issuepilot/`, so a fresh Colab runtime
 needs no uploads. Its narrative and code live here, in reviewable Python.
 
-    python scripts/build_notebook_v2.py
+    python scripts/build_training_notebook.py
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import nbformat as nbf
 
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "issuepilot"
-OUT = ROOT / "IssuePilot_V2.ipynb"
+OUT = ROOT / "notebooks" / "training.ipynb"
 COLAB_PINS = ["transformers==5.27.1", "onnx==1.23.2", "onnxruntime==1.32.0", "onnxscript==0.7.2"]
 
 
@@ -115,7 +115,7 @@ chosen model for the GitHub Action.
 **Splits (V2).** Hyper-parameters, early stopping, temperature and thresholds use only `val_repo`, which holds
 three repositories that are not in training. The V1 unseen repositories are now `dev_unseen`. They have already
 been looked at, so they are a development benchmark, not a final test. Three further repositories form
-`test_final`, which is scored once at the very end. See `RESEARCH.md`.
+`test_final`, which is scored once at the very end. See `docs/RESEARCH.md`.
 
 **After a disconnect:** re-run sections 1 and 2 (about 2 minutes), then the cell you were in. Completed
 experiments are loaded from Drive, not retrained, and an interrupted experiment resumes from its last checkpoint.
@@ -266,7 +266,7 @@ All experiments use the same V2 splits, the same input encoding, and select thei
 | `e4_distilbert_labelset_mask` | data fix: 7 repos have no question label, so stop penalising "question" there |
 
 Run `e0` first, because every other result is read relative to it. Then run `e4`: the audit found 32% of
-training issues come from repositories with no question label (RESEARCH.md §3).
+training issues come from repositories with no question label (docs/RESEARCH.md §3).
 """),
              code(r"""
 #@title Choose experiments
@@ -382,7 +382,7 @@ display(verification.T)
 **Deployment rule** (`export.DEPLOY_RULE`): a backend ships only if, against PyTorch on development issues, it
 agrees on ≥99% of predictions, loses <0.5 accuracy points, makes the same apply/abstain decision on ≥99% of
 issues under every threshold set, and its confidences differ by ≤0.001. Exactly one backend ships.
-The release asset is built, verified and hashed in **`IssuePilot_Release.ipynb`**, not here.
+The release asset is built, verified and hashed in **`notebooks/release.ipynb`**, not here.
 """),
              md("## 9 · Inference on example issues"),
              code(r"""

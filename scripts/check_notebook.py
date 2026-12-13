@@ -1,4 +1,4 @@
-"""Execute IssuePilot_V2.ipynb, then IssuePilot_Release.ipynb, locally (CPU) against a fake
+"""Execute notebooks/training.ipynb, then notebooks/release.ipynb, locally (CPU) against a fake
 "Google Drive" in the exact V1 layout.
 
 The fake Drive is produced by the *archived V1 code* from SYNTHETIC issues, with repository
@@ -46,7 +46,7 @@ def main(keep: bool = False) -> None:
     if proc.returncode:
         sys.exit(proc.stderr)
     version = proc.stdout.strip().splitlines()[-1]
-    nb = nbformat.read(ROOT / "IssuePilot_V2.ipynb", 4)
+    nb = nbformat.read(ROOT / "notebooks" / "training.ipynb", 4)
     for cell in nb.cells:  # local data has another version id; experiments trimmed to stay CPU-friendly
         cell.source = cell.source.replace('V1_VERSION = "f4c62f64ed"', f'V1_VERSION = "{version}"')
         cell.source = cell.source.replace("RUN_E0 = True", "RUN_E0 = False").replace("RUN_P1 = True", "RUN_P1 = False")
@@ -60,7 +60,7 @@ def main(keep: bool = False) -> None:
         nbformat.write(nb, out)
         print("executed notebook:", out)
     print("✅ all V2 cells ran. V2 outputs:", sorted(p.name for p in (drive / "v2" / "runs").iterdir()))
-    rel = nbformat.read(ROOT / "IssuePilot_Release.ipynb", 4)
+    rel = nbformat.read(ROOT / "notebooks" / "release.ipynb", 4)
     for cell in rel.cells:
         cell.source = cell.source.replace('V1_VERSION = "f4c62f64ed"', f'V1_VERSION = "{version}"')
     client = NotebookClient(rel, timeout=3600, kernel_name="python3", resources={"metadata": {"path": str(ROOT)}})

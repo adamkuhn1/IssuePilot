@@ -109,7 +109,6 @@ def decide(issue: dict, prediction: dict, config: dict, repo_labels: set, mode: 
     # threshold, so uncertain issues get no noise.
     if comment and not d.add_labels and label and meets["precision_90"]:
         d.comment = suggestion_comment(t["prediction"], label, t["confidence"])
-        d.notes.append("posting a one-time suggestion comment")
     return d
 
 
@@ -278,8 +277,11 @@ def run(event: dict, gh, predictor_factory, bundle_fetcher, mode: str, log=print
         log(f"#{issue['number']}: {note}")
     if decision.add_labels:
         gh.add_labels(issue["number"], decision.add_labels)
-    if decision.comment and not gh.comment_once(issue["number"], decision.comment):
-        log(f"#{issue['number']}: suggestion comment already present; not posted again")
+    if decision.comment:
+        posted = gh.comment_once(issue["number"], decision.comment)
+        decision.notes.append("posted a one-time suggestion comment" if posted
+                              else "suggestion comment already present; not posted again")
+        log(f"#{issue['number']}: {decision.notes[-1]}")
     return decision
 
 

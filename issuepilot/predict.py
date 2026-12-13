@@ -75,6 +75,7 @@ class IssuePilot:
         self.session = None
         if session:
             import onnxruntime as ort
+            ort.set_default_logger_severity(3)   # errors only: hide hardware-discovery warnings on CI runners
 
             opts = ort.SessionOptions()
             opts.intra_op_num_threads = threads

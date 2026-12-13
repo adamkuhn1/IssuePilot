@@ -1,8 +1,8 @@
-"""Generate IssuePilot_Release.ipynb: restore the trained model from Drive, choose thresholds on
+"""Generate notebooks/release.ipynb: restore the trained model from Drive, choose thresholds on
 development data, export + verify + package one backend, benchmark, and evaluate the shipped
 asset on real issues from repositories never used in V1/V2. No training, no data collection.
 
-    python scripts/build_notebook_release.py
+    python scripts/build_release_notebook.py
 """
 from __future__ import annotations
 
@@ -16,10 +16,10 @@ from pathlib import Path
 import nbformat as nbf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_notebook_v2 import bootstrap_cells, code, md, package_payload  # noqa: E402
+from build_training_notebook import bootstrap_cells, code, md, package_payload  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "IssuePilot_Release.ipynb"
+OUT = ROOT / "notebooks" / "release.ipynb"
 REALWORLD = ROOT / "artifacts" / "realworld"
 
 
@@ -37,7 +37,7 @@ def build() -> None:
 # IssuePilot release: verify, package and evaluate the trained model
 
 This notebook **does not train and does not collect training data**. It restores the model chosen in
-`IssuePilot_V2.ipynb` (`e4_distilbert_labelset_mask`) from Google Drive and:
+`notebooks/training.ipynb` (`e4_distilbert_labelset_mask`) from Google Drive and:
 
 | Section | What | CPU time |
 |---|---|---|
@@ -102,7 +102,7 @@ print("triage.py", TRIAGE_SHA[:12], "| real-world set", REALWORLD_SHA[:12])
              md("## 2 · Restore the dataset, the chosen run and its results"),
              code(r"""
 V1_VERSION = "f4c62f64ed"
-CHOSEN = "e4_distilbert_labelset_mask"     # chosen in IssuePilot_V2.ipynb by val_repo macro-F1
+CHOSEN = "e4_distilbert_labelset_mask"     # chosen in notebooks/training.ipynb by val_repo macro-F1
 
 if IN_COLAB:
     from google.colab import drive

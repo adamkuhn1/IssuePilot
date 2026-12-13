@@ -168,7 +168,7 @@ BY_NAME = {r.name: r for r in REGISTRY}
 DEFAULT_UNSEEN_REPOS = ["ray-project/ray", "microsoft/terminal", "hashicorp/terraform", "ClickHouse/ClickHouse"]
 
 # ---------------------------------------------------------------------------------------------
-# V2 evaluation design (see RESEARCH.md §2). Derived from the v1 dataset without recollection.
+# V2 evaluation design (see docs/RESEARCH.md §2). Derived from the v1 dataset without recollection.
 # ---------------------------------------------------------------------------------------------
 TYPE_CLASSES: List[str] = ["bug", "feature", "question"]
 PRIORITY_CLASSES: List[str] = ["low", "medium", "high", "critical"]   # ascending
