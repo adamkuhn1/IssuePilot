@@ -164,6 +164,19 @@ def test_rerun_is_idempotent_and_respects_labels_changed_since_the_event():
     assert gh.added == []
 
 
+def test_applied_is_logged_only_after_the_label_write_succeeds():
+    class ReadOnly(FakeGitHub):
+        def add_labels(self, number, labels):
+            raise RuntimeError("HTTP 403")
+    logs = []
+    with pytest.raises(RuntimeError):
+        triage.run(payload(), ReadOnly(), FakeModel, lambda: "b", "strict", log=logs.append)
+    assert not any("applied" in l for l in logs)                   # found in the live test: no false "applied"
+    logs.clear()
+    triage.run(payload(), FakeGitHub(), FakeModel, lambda: "b", "strict", log=logs.append)
+    assert logs[-1] == "#7: applied 'bug'"
+
+
 def test_hostile_issue_text_is_passed_as_data_only():
     nasty = '$(rm -rf /) `id` ${{ secrets.X }} \n::set-output name=x::y\n"; DROP TABLE'
     logs = []

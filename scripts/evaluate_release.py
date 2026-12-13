@@ -10,6 +10,7 @@ training). CPU only; needs `pip install -r requirements.txt` (torch is not used)
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import sys
 import tempfile
@@ -37,12 +38,15 @@ def main() -> None:
     ap.add_argument("--bundle", type=Path, help="local issuepilot-model.tar.gz instead of downloading")
     args = ap.parse_args()
     url, sha = pinned_release()
-    work = Path(tempfile.mkdtemp(prefix="issuepilot_eval_"))
-    if args.bundle:
-        import hashlib
-        data = args.bundle.read_bytes()
+    with tempfile.TemporaryDirectory(prefix="issuepilot_eval_") as tmp:
+        evaluate(url, sha, Path(tmp), args.bundle)
+
+
+def evaluate(url: str, sha: str, work: Path, local_bundle: Path | None) -> None:
+    if local_bundle:
+        data = local_bundle.read_bytes()
         if hashlib.sha256(data).hexdigest() != sha:
-            sys.exit(f"{args.bundle} does not match the pinned sha256 {sha}")
+            sys.exit(f"{local_bundle} does not match the pinned sha256 {sha}")
         bundle = work / "bundle"
         triage.extract_bundle(data, bundle)
         triage.verify_bundle(bundle)

@@ -104,7 +104,7 @@ def decide(issue: dict, prediction: dict, config: dict, repo_labels: set, mode: 
         d.notes.append(f"{mode} mode: label {label!r} does not exist in this repository (not created)")
     else:
         d.add_labels.append(label)
-        d.notes.append(f"{mode} mode: applied {label!r}")
+        d.notes.append(f"{mode} mode: clears the {t['prediction']} threshold; adding {label!r}")
     # Optional comment: only when no label was applied and the model clears the balanced (90%)
     # threshold, so uncertain issues get no noise.
     if comment and not d.add_labels and label and meets["precision_90"]:
@@ -277,6 +277,8 @@ def run(event: dict, gh, predictor_factory, bundle_fetcher, mode: str, log=print
         log(f"#{issue['number']}: {note}")
     if decision.add_labels:
         gh.add_labels(issue["number"], decision.add_labels)
+        decision.notes.append(f"applied {', '.join(map(repr, decision.add_labels))}")
+        log(f"#{issue['number']}: {decision.notes[-1]}")
     if decision.comment:
         posted = gh.comment_once(issue["number"], decision.comment)
         decision.notes.append("posted a one-time suggestion comment" if posted
