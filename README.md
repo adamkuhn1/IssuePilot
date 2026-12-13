@@ -59,7 +59,7 @@ never creates labels.
        runs-on: ubuntu-latest
        timeout-minutes: 10
        steps:
-         - uses: adamkuhn1/IssuePilot/action@COMMIT_SHA   # pin a full commit SHA
+         - uses: adamkuhn1/IssuePilot/action@fba54dbc5db3b7e08c1f482c23fe1f945719483d   # model-v2.0.0
            # with:
            #   mode: strict      # opt in: apply a label above the 95%-precision thresholds (balanced = 90%)
            #   comment: "true"   # opt in: post one suggestion comment when fairly confident
