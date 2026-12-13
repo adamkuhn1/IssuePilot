@@ -136,7 +136,6 @@ Components, safety rules and the release gate are described in [docs/ARCHITECTUR
 | [docs/RESEARCH.md](docs/RESEARCH.md) | data, splits, every experiment, calibration, the negative priority result, the full fresh-repository evaluation |
 | [docs/LIVE_TEST.md](docs/LIVE_TEST.md) | live GitHub test: scenarios, run links, timings |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | setup, tests, reproducing results, notebooks, publishing a model release |
-| [docs/LEARNING_GUIDE.md](docs/LEARNING_GUIDE.md) | walkthrough of every component with code, plus interview questions |
 | [model-v2.0.0](https://github.com/adamkuhn1/IssuePilot/releases/tag/model-v2.0.0) | the release asset (245 MB, SHA-256 `94214d68…`) and its release report |
 
 ## Development

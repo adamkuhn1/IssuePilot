@@ -71,6 +71,6 @@ notebooks/    training.ipynb, release.ipynb (generated)
 scripts/      notebook builders, notebook check, collect_realworld, evaluate_release, set_model_release
 tests/        unit, training, export/release, Action and simulated end-to-end tests
 artifacts/realworld/   fresh-repository evaluation set and a blind manual-review sheet
-docs/         architecture, research, live test, licensing, learning guide
+docs/         architecture, research, live test, licensing
 archive/      V1 code and plans, kept for history (not used by the current package)
 ```
