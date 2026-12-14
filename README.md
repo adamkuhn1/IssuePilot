@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: adamkuhn1/IssuePilot/action@180c5386a740da0248e5029397c0ad1d20ef8925   # model-v2.0.0
+      - uses: adamkuhn1/IssuePilot/action@760145c5b5b43c9695a981cc924e1ac290142ff3   # model-v2.0.0
         # with:
         #   mode: strict      # add a label when confidence clears the 95%-precision threshold
         #   comment: "true"   # post one suggestion comment when fairly confident

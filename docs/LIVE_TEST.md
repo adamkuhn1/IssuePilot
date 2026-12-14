@@ -40,6 +40,21 @@ Commits under test: [`744d78c`](https://github.com/adamkuhn1/IssuePilot/tree/744
 | 20 | confident feature request, after the fix below | strict + comment | [#17](https://github.com/adamkuhn1/issuepilot-sandbox/issues/17) | "adding 'enhancement'", then "applied 'enhancement'" | ✅ labelled | [run](https://github.com/adamkuhn1/issuepilot-sandbox/actions/runs/49175767916) |
 | 21 | `issues: read`, after the fix below | strict | [#18](https://github.com/adamkuhn1/issuepilot-sandbox/issues/18) | "adding 'enhancement'", then HTTP 403; no false "applied" | ✅ | [run](https://github.com/adamkuhn1/issuepilot-sandbox/actions/runs/49175768597) |
 
+**Re-run on 14 December 2026** after the repository cleanup, at [`760145c`](https://github.com/adamkuhn1/IssuePilot/tree/760145c5b5b43c9695a981cc924e1ac290142ff3),
+the commit the README pins. Issues #19–#22 reuse the exact text of earlier test issues, so their confidences can
+be compared with the runs above.
+
+| # | scenario | mode | issue | logged result | outcome | run |
+|---|---|---|---|---|---|---|
+| 22 | text of #17 | strict + comment | [#19](https://github.com/adamkuhn1/issuepilot-sandbox/issues/19) | feature, 0.91; applied `enhancement` | ✅ labelled | [run](https://github.com/adamkuhn1/issuepilot-sandbox/actions/runs/49406489485) |
+| 23 | text of #11 | strict + comment | [#20](https://github.com/adamkuhn1/issuepilot-sandbox/issues/20) | feature, 0.85 (as in run 13); abstained; one suggestion comment | ✅ one comment | [run](https://github.com/adamkuhn1/issuepilot-sandbox/actions/runs/49406494481) |
+| 24 | re-run of run 23 | strict + comment | #20 | "already present; not posted again" | ✅ still one comment | run 23, attempt 2 |
+| 25 | text of #12 (hostile input) | strict + comment | [#21](https://github.com/adamkuhn1/issuepilot-sandbox/issues/21) | feature, 0.62 (as in run 15); abstained | ✅ no issue text or workflow command in the log | [run](https://github.com/adamkuhn1/issuepilot-sandbox/actions/runs/49406497869) |
+| 26 | text of #1 | strict + comment | [#22](https://github.com/adamkuhn1/issuepilot-sandbox/issues/22) | bug, 0.87 (as in run 1); abstained; one suggestion comment | ✅ one comment | [run](https://github.com/adamkuhn1/issuepilot-sandbox/actions/runs/49406501526) |
+| 27 | wrong `model-sha256` | strict | [#23](https://github.com/adamkuhn1/issuepilot-sandbox/issues/23) | `sha256 mismatch … refusing to run it` | ✅ failed safely, issue unchanged | [run](https://github.com/adamkuhn1/issuepilot-sandbox/actions/runs/49407197494) |
+
+Successful jobs took 15–26 s.
+
 ![Suggestion comment posted on a live issue](images/live-suggestion-comment.png)
 
 ## Timing (19 successful job attempts)
