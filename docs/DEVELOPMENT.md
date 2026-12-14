@@ -56,9 +56,9 @@ and is not redistributed (see [LICENSING.md](LICENSING.md)). It was collected wi
 | `notebooks/training.ipynb` | restore the dataset, baselines, train the shipped recipe, development metrics, the one-time final test | Colab GPU: training ~10 min on a T4, TF-IDF baseline ~5 min |
 | `notebooks/release.ipynb` | thresholds on development data, ONNX export and release gate, release asset, CPU benchmark, fresh-repository evaluation, release report | Colab CPU, ~20 min |
 
-Open a notebook in Colab and choose Runtime → Run all. Each notebook clones this repository at `REF` (a branch,
-tag or commit; use the release commit to reproduce a release exactly) and installs four pinned packages on top
-of Colab's own. `SMOKE_TEST = True` runs every cell on a small sample and writes to separate folders. Data paths
+Open a notebook in Colab and choose Runtime → Run all. Each notebook clones this repository at `REF`, which is pinned to
+`41c3db7`, the commit both notebooks were verified at (any branch, tag or commit works). It installs four pinned
+packages on top of Colab's own. `SMOKE_TEST = True` runs every cell on a small sample and writes to separate folders. Data paths
 default to `MyDrive/IssuePilot/full/` (override with `IP_PROJECT_DIR`). Completed runs are loaded from Drive,
 and an interrupted run resumes from its checkpoint.
 
