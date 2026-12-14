@@ -64,7 +64,7 @@ All results come from repositories excluded from training. Full methodology:
 
 | evaluation | issues | macro-F1 | accuracy |
 |---|---|---|---|
-| 11 never-used repositories, 8 languages (TF-IDF baseline: 0.629 / 68.7%) | 227 | **0.721** (95% CI 0.66–0.78) | 74.9% |
+| 11 never-used repositories, 8 languages (TF-IDF baseline: 0.629 / 68.7%) | 227 | **0.721** (95% CI 0.66–0.78; by repository 0.63–0.81) | 74.9% |
 | the 115 of those labelled by hand by a maintainer | 115 | 0.780 | 79.1% |
 | final test: 3 held-out repositories, scored once | 5,399 | 0.710 | 76.5% |
 
@@ -74,6 +74,8 @@ All results come from repositories excluded from training. Full methodology:
 |---|---|---|
 | `balanced` | 41 (35.7%) | 39 (95.1%) |
 | `strict` | 10 (8.7%) | 10 (100%) |
+
+These counts are small: the Wilson 95% interval is 84–99% for 39 of 41 and 72–100% for 10 of 10.
 
 **CPU inference** (one issue per call, single thread, Colab CPU):
 
@@ -110,7 +112,8 @@ mattered most:
   only over the classes each issue's own repository uses. This added 2.5 macro-F1 points on held-out
   repositories.
 * **Temperature scaling** makes confidence mean what it says. Expected calibration error fell from 0.130 to
-  0.015, which is what makes the per-class abstention thresholds meaningful.
+  0.015 on the validation repositories the temperature was fitted on, and from 0.084 to 0.045 on four unseen
+  development repositories. That is what makes the per-class abstention thresholds meaningful.
 
 Components, safety rules and the release gate are described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
