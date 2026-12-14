@@ -2,8 +2,7 @@
 
 1. threshold_review   which per-class confidence thresholds to ship, chosen on development data
                       (val_repo + dev_unseen), never on the real-world or final-test issues
-2. length_review      does accuracy fall for long (truncated) or near-empty issues? (dev_unseen)
-3. realworld_*        the shipped bundle on issues from repositories never used in V1 or V2,
+2. realworld_*        the shipped bundle on issues from repositories never used for training or selection,
                       labelled by their own maintainers (scripts/collect_realworld.py)
 """
 from __future__ import annotations
@@ -11,7 +10,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict
 
 import numpy as np
 import pandas as pd
@@ -91,20 +90,6 @@ LENGTH_LABELS = ["≤32", "33–64", "65–128", "129–255", "256 (truncated)"]
 
 def token_length_bucket(n) -> pd.Series:
     return pd.cut(pd.Series(n), LENGTH_BINS, labels=LENGTH_LABELS, include_lowest=True)
-
-
-def length_review(run_dir, df: pd.DataFrame, encoder) -> pd.DataFrame:
-    """Accuracy and macro-F1 on dev_unseen by model-input length. `encoder(title, body, repo) -> ids`
-    (e.g. IssuePilot(bundle, session=False).encode). A long issue is cut to 256 tokens (head 70% +
-    tail 30% of the body); if the 256 bucket is clearly worse, truncation costs accuracy."""
-    d = _dev_predictions(run_dir, df)["dev_unseen"]
-    rows = df.set_index("issue_uid").loc[d["uids"]]
-    n = [len(encoder(t, b, r)) for t, b, r in zip(rows["title"], rows["body"].fillna(""), rows["repo"])]
-    pred = d["logits"].argmax(1)
-    frame = pd.DataFrame({"length": token_length_bucket(n).to_numpy(), "correct": pred == d["y"], "y": d["y"], "pred": pred})
-    out = frame.groupby("length", observed=True).agg(n=("correct", "size"), accuracy=("correct", "mean"))
-    out["macro_f1"] = [macro_f1(g.y.to_numpy(), g.pred.to_numpy()) for _, g in frame.groupby("length", observed=True)]
-    return out
 
 
 # ----------------------------------------------------------------------------- real-world evaluation
@@ -213,18 +198,6 @@ def tfidf_realworld(df: pd.DataFrame, issues: pd.DataFrame, C: float, cleaning: 
                for t, b, r in zip(issues["title"], issues["body"], issues["repo"])]
     frame = pd.DataFrame(cleaned, columns=["title_clean", "body_clean"])
     return clf.predict(feats.transform(issue_text(frame)))
-
-
-def manual_review_agreement(review_csv, frame: pd.DataFrame) -> pd.DataFrame:
-    """After you fill in manual_review.csv: how often you agree with the maintainers and with the model."""
-    r = pd.read_csv(review_csv)
-    col = next(c for c in r.columns if c.startswith("your_label"))
-    r = r[r[col].fillna("").str.strip() != ""].merge(frame[["uid", "prediction"]], on="uid")
-    you = r[col].str.strip().str.lower()
-    return pd.DataFrame({"n": [len(r)], "you_vs_maintainer": [(you == r["maintainer_label"]).mean()],
-                         "you_vs_model": [(you == r["prediction"]).mean()],
-                         "model_vs_maintainer": [(r["prediction"] == r["maintainer_label"]).mean()],
-                         "you_unclear": [(you == "unclear").mean()]})
 
 
 def apply_thresholds(frame: pd.DataFrame, thresholds: Dict[str, Dict[str, float]]) -> pd.DataFrame:

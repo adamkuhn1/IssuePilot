@@ -45,9 +45,7 @@ import requests
 
 API = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
 MARKER = "<!-- issuepilot -->"
-UNSET = "set-by-release"
 _LABEL = re.compile(r"[^`<>\r\n]{1,50}")   # label names end up in markdown: keep them inert
-MAX_FILE_BYTES = 600 * 1024 * 1024   # placeholder in action.yml until a model release is pinned there
 BUNDLE_FILES = {"config.json", "tokenizer.json", "model.onnx"}
 CLASSES = ("bug", "feature", "question")
 MODES = {"suggest": None, "balanced": "precision_90", "strict": "precision_95"}
@@ -113,7 +111,8 @@ def decide(issue: dict, prediction: dict, config: dict, repo_labels: set, mode: 
 
 
 # ----------------------------------------------------------------------------- model bundle
-MAX_BUNDLE_BYTES = 400 * 1024 * 1024
+MAX_BUNDLE_BYTES = 400 * 1024 * 1024   # downloaded archive
+MAX_FILE_BYTES = 600 * 1024 * 1024     # each unpacked file (bounds decompression)
 
 
 def fetch_bundle(url: str, sha256: str, dest_dir: Path) -> Path:
@@ -121,9 +120,6 @@ def fetch_bundle(url: str, sha256: str, dest_dir: Path) -> Path:
     data files into a fresh directory. Nothing is cached between runs: a cache entry could be
     written by another workflow and would not be covered by the pinned hash."""
     sha256 = sha256.strip().lower()
-    if UNSET in (url, sha256):
-        raise ValueError("no model is pinned in this copy of the action: set the model-url and model-sha256 inputs "
-                         "(see README, 'Publishing a model release')")
     if not re.fullmatch(r"[0-9a-f]{64}", sha256):
         raise ValueError("model-sha256 must be 64 hex characters")
     if not url.startswith("https://"):

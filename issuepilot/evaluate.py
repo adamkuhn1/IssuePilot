@@ -6,8 +6,8 @@ logits (for logistic regression, log-probabilities) and integer labels.
 Protocol (enforced by `evaluate_predictions`):
 * the temperature and the abstention thresholds are fitted on the *repository-disjoint*
   validation split (`val_repo`) only, then applied unchanged to every other split;
-* macro-F1 averages over the classes present in a split, so a split without any 'critical'
-  issue is not capped at 0.75.
+* macro-F1 averages over the classes present in a split, so a repository without a 'question'
+  label is not capped at 0.67.
 """
 from __future__ import annotations
 
@@ -16,8 +16,6 @@ from typing import Dict, Optional, Sequence
 import numpy as np
 from scipy.optimize import minimize_scalar
 from sklearn.metrics import confusion_matrix, f1_score, precision_recall_fscore_support
-
-from .repos import PRIORITY_CLASSES
 
 
 def softmax(logits: np.ndarray, temperature: float = 1.0) -> np.ndarray:
@@ -125,35 +123,10 @@ def coverage_curve(probs: np.ndarray, y: np.ndarray, points=(1.0, 0.9, 0.8, 0.7,
     return [{"coverage": c, "accuracy": float(correct[:max(1, int(round(c * len(y))))].mean())} for c in points]
 
 
-# ----------------------------------------------------------------------------- priority
-def priority_metrics(y: np.ndarray, pred: np.ndarray, probs: np.ndarray, classes: Sequence[str]) -> dict:
-    """Extra metrics for priority. For the 4-level scale (low<medium<high<critical) the ordinal
-    error matters (low-for-critical is worse than high-for-critical). Every model is also
-    scored on the simpler question "is this elevated (high/critical) or normal?"."""
-    out = {}
-    if list(classes) == PRIORITY_CLASSES:
-        out["mae_levels"] = float(np.mean(np.abs(y - pred)))
-        out["off_by_2plus"] = float(np.mean(np.abs(y - pred) >= 2))
-        out["under_prioritised"] = float(np.mean(pred < y))
-        is_elev, p_elev = y >= 2, probs[:, 2:].sum(1)
-    else:  # dedicated 2-level model: classes ["normal", "elevated"]
-        is_elev, p_elev = y == 1, probs[:, 1]
-    pred_elev = p_elev >= 0.5
-    tp = int((is_elev & pred_elev).sum())
-    out["elevated"] = {
-        "support": int(is_elev.sum()),
-        "recall": tp / max(1, int(is_elev.sum())),           # high/critical issues we flag
-        "precision": tp / max(1, int(pred_elev.sum())),      # flags that are right
-        "macro_f1_2level": macro_f1(is_elev.astype(int), pred_elev.astype(int)),
-    }
-    return out
-
-
 # ----------------------------------------------------------------------------- one run
 def evaluate_predictions(logits: Dict[str, np.ndarray], labels: Dict[str, np.ndarray], repos: Dict[str, np.ndarray],
-                         classes: Sequence[str], task: str, calibration_split: str = "val_repo",
-                         targets=(0.90, 0.95)) -> dict:
-    """Full evaluation of one task of one run. Fits T and thresholds on `calibration_split`."""
+                         classes: Sequence[str], calibration_split: str = "val_repo", targets=(0.90, 0.95)) -> dict:
+    """Full evaluation of one run on every split. Fits T and thresholds on `calibration_split`."""
     T = fit_temperature(logits[calibration_split], labels[calibration_split])
     val_probs = softmax(logits[calibration_split], T)
     thresholds = {f"precision_{int(t * 100)}": choose_thresholds(val_probs, labels[calibration_split], t)
@@ -172,15 +145,13 @@ def evaluate_predictions(logits: Dict[str, np.ndarray], labels: Dict[str, np.nda
         r["calibration"] = expected_calibration_error(cal, y)
         r["coverage_curve"] = coverage_curve(cal, y)
         r["selective"] = {k: selective_metrics(cal, y, th, classes) for k, th in thresholds.items()}
-        if task == "priority":
-            r["priority"] = priority_metrics(y, pred, cal, classes)
         out["splits"][split] = r
     return out
 
 
 # ----------------------------------------------------------------------------- comparison tables
-def results_table(runs_dir, task: str = "type", names: Optional[Sequence[str]] = None):
-    """One row per completed V2 run: development metrics for `task` (test_final never appears)."""
+def results_table(runs_dir, names: Optional[Sequence[str]] = None):
+    """One row per completed run: development metrics (test_final never appears)."""
     import json
     from pathlib import Path
 
@@ -193,39 +164,17 @@ def results_table(runs_dir, task: str = "type", names: Optional[Sequence[str]] =
         if not (d / "metrics.json").exists() or (d / "status").read_text() != "completed":
             continue
         m = json.loads((d / "metrics.json").read_text())
-        if task not in m["tasks"]:
+        if "type" not in m["tasks"]:
             continue
-        sp = m["tasks"][task]["splits"]
+        sp = m["tasks"]["type"]["splits"]
         row = {"run": d.name, **{f"{s}_f1": sp[s]["macro_f1"] for s in sp}}
         for s in ("val_repo", "dev_unseen"):
             if s in sp:
                 sel = sp[s]["selective"].get("precision_95", {})
                 row[f"{s}_ece"] = sp[s]["calibration"]["ece"]
                 row[f"{s}_cov@p95"], row[f"{s}_acc@p95"] = sel.get("coverage"), sel.get("accuracy_accepted")
-                if task == "priority":
-                    row[f"{s}_elevated_recall"] = sp[s]["priority"]["elevated"]["recall"]
         res = m.get("resources", {})
         row["train_min"], row["trainable_M"] = res.get("train_minutes"), (res.get("trainable") or 0) / 1e6
         rows.append(row)
     return pd.DataFrame(rows).set_index("run") if rows else pd.DataFrame()
 
-
-def v1_results_table(v1_runs_dir, task: str = "type"):
-    """Completed v1 runs, read-only, with v1 split names mapped to V2 names. v1 trained on the
-    V2 validation/final-test repositories, so only dev_unseen is comparable with V2 runs."""
-    import json
-    from pathlib import Path
-
-    import pandas as pd
-
-    rename = {"val": "val_iid", "test_unseen_repo": "dev_unseen"}
-    rows = []
-    for d in sorted(Path(v1_runs_dir).glob("*__*")):
-        if not (d / "metrics.json").exists():
-            continue
-        m = json.loads((d / "metrics.json").read_text())
-        if task not in m.get("tasks", {}):
-            continue
-        rows.append({"run": d.name, **{f"{rename.get(s, s)}_f1": r["macro_f1"] for s, r in m["tasks"][task].items()
-                                        if isinstance(r, dict) and "macro_f1" in r}})
-    return pd.DataFrame(rows).set_index("run") if rows else pd.DataFrame()

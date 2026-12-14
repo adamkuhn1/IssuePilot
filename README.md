@@ -11,8 +11,9 @@ never leaves GitHub.
 
 * **Generalises to new projects:** on 227 issues from 11 repositories it never saw, macro-F1 is 0.72 (74.9%
   accuracy), against 0.63 for a TF-IDF baseline.
-* **Abstains instead of guessing:** in `balanced` mode, 95% of the labels it applied were correct (39 of 41),
-  and it labelled 36% of maintainer-triaged issues.
+* **Abstains instead of guessing:** it labels only above calibrated per-class thresholds. In `balanced` mode,
+  89–95% of its labels were correct on two independent sets of new repositories. Labelling is opt-in; by default
+  it only suggests.
 * **Small to run:** a 15–25 s workflow job with nothing to host. The model is pinned by SHA-256, and issue text
   is treated as untrusted input.
 
@@ -68,12 +69,21 @@ All results come from repositories excluded from training. Full methodology:
 | the 115 of those labelled by hand by a maintainer | 115 | 0.780 | 79.1% |
 | final test: 3 held-out repositories, scored once | 5,399 | 0.710 | 76.5% |
 
-**Selective labelling** on the 115 maintainer-labelled issues:
+**Selective labelling**: how often each mode adds a label (coverage), and how many of those labels match the
+maintainers'. The sealed set is 8 further repositories, collected before V3 began and scored once:
 
-| mode | issues labelled | labels correct |
+| evaluation | `balanced`: labelled / correct | `strict`: labelled / correct |
 |---|---|---|
-| `balanced` | 41 (35.7%) | 39 (95.1%) |
-| `strict` | 10 (8.7%) | 10 (100%) |
+| 115 maintainer-labelled issues, 11 repositories | 35.7% / 95.1% (39 of 41) | 8.7% / 100% (10 of 10) |
+| 537 sealed issues, 8 repositories | 28.7% / 89.0% (137 of 154) | 4.3% / 87.0% (20 of 23) |
+
+The thresholds target 90% (`balanced`) and 95% (`strict`) precision on development data. They held on the first
+set but fell short on the sealed one, so treat them as targets, not guarantees.
+
+**V3 (not shipped).** A RoBERTa-base model trained on 32 more repositories beat v2.0.0 on every classification
+benchmark (development macro-F1 0.746 vs 0.708 over 3 seeds). It failed the pre-registered sealed-set promotion
+rule: its macro-F1 gain was not significant (+0.025, 90% CI −0.007 to +0.057), and its `balanced` labels were
+less precise (83.3%). v2.0.0 stays in production. Details: [RESEARCH.md §11](docs/RESEARCH.md#11-v3-a-larger-model-evaluated-and-not-promoted--colab).
 
 **CPU inference** (one issue per call, single thread, Colab CPU):
 
@@ -118,6 +128,9 @@ Components, safety rules and the release gate are described in [docs/ARCHITECTUR
 
 * About one prediction in four is wrong on a new repository. That is why `suggest` is the default and
   labelling is opt-in.
+* Label precision varies by repository. On the sealed set, `balanced` labels were 89.0% correct and `strict`
+  labels 87.0% (only 23 labels), below their 90% and 95% targets. Try `suggest` on your repository before
+  turning on labelling.
 * `question` is the weakest class (F1 0.59 on fresh repositories). In `balanced` mode, 5 of 7 `question` labels
   were correct. To never apply it, leave `question` out of the label mapping.
 * The fresh evaluation is small: 227 issues from 11 repositories. Per-language figures rest on 12–47 issues
@@ -133,7 +146,7 @@ Components, safety rules and the release gate are described in [docs/ARCHITECTUR
 | | |
 |---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | components, decision rules, security model, release gate |
-| [docs/RESEARCH.md](docs/RESEARCH.md) | data, splits, every experiment, calibration, the negative priority result, the full fresh-repository evaluation |
+| [docs/RESEARCH.md](docs/RESEARCH.md) | data, splits, every experiment, calibration, the fresh-repository and sealed evaluations, V3 and why it was not shipped |
 | [docs/LIVE_TEST.md](docs/LIVE_TEST.md) | live GitHub test: scenarios, run links, timings |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | setup, tests, reproducing results, notebooks, publishing a model release |
 | [model-v2.0.0](https://github.com/adamkuhn1/IssuePilot/releases/tag/model-v2.0.0) | the release asset (245 MB, SHA-256 `94214d68…`) and its release report |
@@ -143,11 +156,13 @@ Components, safety rules and the release gate are described in [docs/ARCHITECTUR
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-pytest -q                              # 77 tests, ~1 min, synthetic data, no network beyond a tiny test model
+pytest -q                              # about a minute: synthetic data and a tiny test model
 python scripts/evaluate_release.py     # downloads the published model and reproduces the fresh-repository results
 ```
 
-Retraining needs the original dataset (Google Drive) and Colab; see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+`issuepilot/` holds the training and release pipeline, and `issuepilot/predict.py` is the inference code the
+Action runs. `action/triage.py` is the Action itself. Retraining needs the original dataset (Google Drive) and
+Colab. [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) covers the code layout, tests, notebooks and releases.
 
 ## License
 

@@ -8,6 +8,9 @@ The generator deliberately includes the nasty cases the real pipeline must handl
 issue-template boilerplate, title type prefixes, code blocks and stack traces, empty
 bodies, very long bodies, exact and near duplicates, bot authors, conflicting labels,
 priority-only and type-only issues, and a repository with a one-sided priority scale.
+
+The helpers at the end build the shared test artefacts (dataset, a tiny trained model, a
+release asset). They are used by tests/conftest.py and scripts/make_test_asset.py.
 """
 from __future__ import annotations
 
@@ -116,3 +119,41 @@ def make_synthetic_raw(n_per_repo: int = 220, seed: int = 0) -> Tuple[pd.DataFra
     dups.loc[dups.index[:7], "body"] = dups.loc[dups.index[:7], "body"] + " Thanks!"
     df = pd.concat([df, dups], ignore_index=True)
     return df, dict(SYNTHETIC_REPOS)
+
+
+# ----------------------------------------------------------------------------- shared test artefacts
+TINY_MODEL = "hf-internal-testing/tiny-random-DistilBertModel"
+
+# Synthetic stand-in for the V2 design: alpha = training repo (train/val_iid/test_iid/test_temporal),
+# beta = repository-disjoint validation (val_repo), delta = dev_unseen, gamma = test_final.
+SYNTHETIC_V2 = {"synthetic/beta": "val_repo", "synthetic/delta": "dev_unseen", "synthetic/gamma": "test_final"}
+
+
+def make_synthetic_dataset():
+    """(df, report, raw, specs, cfg): the synthetic issues through the real dataset build."""
+    from issuepilot.dataset import DataConfig, build_dataset
+
+    raw, specs = make_synthetic_raw(n_per_repo=160, seed=0)
+    cfg = DataConfig(unseen_repos=("synthetic/delta",), temporal_cutoff="2026-01-01", max_per_repo=None)
+    df, report = build_dataset(raw, specs, cfg)
+    df["split_v2"] = df["split"].replace({"val": "val_iid"})
+    for repo, split in SYNTHETIC_V2.items():
+        df.loc[df["repo"] == repo, "split_v2"] = split
+    return df, report, raw, specs, cfg
+
+
+def train_tiny(df: pd.DataFrame, runs_dir):
+    """A tiny random DistilBERT trained for two epochs: (run_dir, metrics)."""
+    from issuepilot.train import TrainConfig, run_experiment
+
+    cfg = TrainConfig(name="tiny", model_name=TINY_MODEL, epochs=2, batch_size=16,
+                      max_length=64, title_max_tokens=16, lr=1e-3, checkpoint_every=5)
+    metrics = run_experiment(cfg, df, runs_dir, "synthetic-v", cache_dir=runs_dir / "cache")
+    return runs_dir / cfg.name, metrics
+
+
+def release_sample(df: pd.DataFrame, n: int = 30):
+    """Issues and labels used to verify a release candidate."""
+    dev = df[(df.split_v2 == "dev_unseen") & (df.type_id >= 0)].head(n)
+    issues = [{"title": t, "body": b, "repo": r} for t, b, r in zip(dev.title, dev.body, dev.repo)]
+    return issues, dev.type_id.to_numpy()

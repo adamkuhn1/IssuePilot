@@ -29,10 +29,9 @@ from typing import Dict, List, Optional
 import numpy as np
 import torch
 
-from .evaluate import choose_thresholds, expected_calibration_error, fit_temperature, softmax
-from .model import IssueClassifier, load_v1_checkpoint
+from .evaluate import expected_calibration_error, softmax
+from .model import IssueClassifier
 from .predict import BUNDLE_FORMAT, IssuePilot
-from .repos import TYPE_CLASSES
 
 
 class _OnnxWrapper(torch.nn.Module):
@@ -109,31 +108,8 @@ def export_run(run_dir, out_dir, data_report: dict, quantize: bool = True) -> Pa
     info = {"run": cfg.name, "data_version": json.loads((Path(run_dir) / "config.json").read_text())["data_version"],
             "calibrated_on": "val_repo", "development_macro_f1": headline}
     return write_bundle(model, cfg.model_name, tasks, out_dir, data_report["boilerplate"], data_report["cleaning"],
-                        {"max_length": cfg.max_length, "title_max_tokens": cfg.title_max_tokens}, info, quantize)
-
-
-def export_v1_run(v1_run_dir, out_dir, data_report: dict, quantize: bool = True) -> Path:
-    """Bundle a completed *v1* type model (e.g. s1_distilbert_full_type) without retraining.
-    It is calibrated on v1's in-distribution validation split, because v1 trained on the V2
-    validation repositories."""
-    v1_run_dir = Path(v1_run_dir)
-    saved = json.loads((v1_run_dir / "config.json").read_text())
-    tc = saved["train_config"]
-    if tuple(tc["tasks"]) != ("type",) or tc.get("head_type", "multiclass") != "multiclass":
-        raise ValueError("only v1 single-task multiclass type models are supported")
-    model = IssueClassifier(tc["model_name"], {"type": 3}, pretrained=False)
-    load_v1_checkpoint(model, v1_run_dir / "best_model.pt")
-    z = np.load(v1_run_dir / "predictions.npz")
-    logits, y = z["val__type__logits"], z["val__type__labels"]
-    T = fit_temperature(logits, y)
-    probs = softmax(logits, T)
-    thresholds = {f"precision_{int(p * 100)}": {TYPE_CLASSES[c]: v for c, v in choose_thresholds(probs, y, p).items()}
-                  for p in (0.90, 0.95)}
-    tasks = {"type": {"classes": list(TYPE_CLASSES), "temperature": T, "thresholds": thresholds}}
-    info = {"run": f"v1/{v1_run_dir.name}", "data_version": saved["data_version"],
-            "calibrated_on": "v1 val (in-distribution)"}
-    return write_bundle(model, tc["model_name"], tasks, out_dir, data_report["boilerplate"], data_report["cleaning"],
-                        {"max_length": tc["max_length"], "title_max_tokens": tc["title_max_tokens"]}, info, quantize)
+                        {"max_length": cfg.max_length, "title_max_tokens": cfg.title_max_tokens,
+                         "head_fraction": cfg.head_fraction}, info, quantize)
 
 
 def package(bundle_dir, out_file) -> str:
@@ -187,6 +163,7 @@ def verify_backends(run_dir, bundle_dir, issues: List[dict], labels: Optional[np
     call, as the Action runs), plus a sweep over exact input lengths and one padded batch.
     Returns (summary DataFrame indexed by onnx file, details dict). Use development issues only."""
     import pandas as pd
+
     from .train import load_trained
 
     bundle_dir = Path(bundle_dir)

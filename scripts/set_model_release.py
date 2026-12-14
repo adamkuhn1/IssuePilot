@@ -1,6 +1,7 @@
-"""Pin a published model release as the Action's default, so users need no model inputs.
+r"""Pin a published model release as the Action's default, so users need no model inputs.
 
-    python scripts/set_model_release.py https://github.com/adamkuhn1/IssuePilot/releases/download/model-v2.0.0/issuepilot-model.tar.gz <sha256>
+    python scripts/set_model_release.py \
+        https://github.com/adamkuhn1/IssuePilot/releases/download/model-v2.0.0/issuepilot-model.tar.gz <sha256>
 
 Commit the change: users pin the Action by commit SHA, and that commit pins the model's SHA-256.
 """

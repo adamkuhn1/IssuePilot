@@ -1,9 +1,8 @@
-"""release.py on SYNTHETIC data: threshold review, length review, real-world report, TF-IDF
-baseline, manual-review agreement. Numbers are meaningless; the plumbing is the point."""
+"""release.py on SYNTHETIC data: threshold review, real-world report, TF-IDF baseline.
+Numbers are meaningless; the plumbing is the point."""
 from __future__ import annotations
 
 import tarfile
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -36,13 +35,6 @@ def test_threshold_review_and_per_repo(tiny_run, synthetic):
     assert set(per_repo.repo) == {"synthetic/beta", "synthetic/delta"}
 
 
-def test_length_review(tiny_run, tiny_bundle, synthetic):
-    from issuepilot.predict import IssuePilot
-
-    out = release.length_review(tiny_run[0], synthetic[0], IssuePilot(tiny_bundle, session=False).encode)
-    assert out["n"].sum() == (synthetic[0].query("split_v2 == 'dev_unseen'").type_id >= 0).sum()
-
-
 def test_realworld_report_through_the_release_asset(release_asset, synthetic, tmp_path):
     from issuepilot.predict import IssuePilot
 
@@ -55,10 +47,8 @@ def test_realworld_report_through_the_release_asset(release_asset, synthetic, tm
     assert rep["overview"].loc["random sample", "n"] == 36 and len(rep["ambiguous"]) == 4
     h = rep["helpfulness_maintainer_labelled"].set_index("mode")
     assert np.isclose(h.loc["strict", ["correct_label_applied", "wrong_label_applied", "no_action"]].sum(), 1.0)
-    review = tmp_path / "review.csv"
-    pd.DataFrame({"uid": frame.uid[:3], "your_label (bug/feature/question/unclear)": ["bug", "unclear", ""],
-                  "maintainer_label": frame.label[:3]}).to_csv(review, index=False)
-    assert release.manual_review_agreement(review, frame)["n"].iloc[0] == 2
+    never = release.apply_thresholds(frame, {"precision_95": {c: 1.01 for c in TYPE_CLASSES}})
+    assert not never["meets_precision_95"].any() and never["meets_precision_90"].equals(frame["meets_precision_90"])
 
 
 def test_tfidf_baseline_on_realworld(synthetic):
@@ -66,3 +56,24 @@ def test_tfidf_baseline_on_realworld(synthetic):
     rw = _realworld_frame(df)
     pred = release.tfidf_realworld(df, rw, C=1.0, cleaning=report["cleaning"])
     assert len(pred) == len(rw) and set(pred) <= {0, 1, 2}
+
+
+def _structure(x):
+    return {k: _structure(v) for k, v in x.items()} if isinstance(x, dict) else type(x).__name__
+
+
+def test_committed_test_asset_matches_the_current_release_format(release_asset):
+    """tests/data/tiny-release.tar.gz stands in for a release in the torch-free Action tests.
+    After a bundle format change, rebuild it: python scripts/make_test_asset.py"""
+    import json
+
+    from tests.conftest import TEST_ASSET
+
+    def read(path):
+        with tarfile.open(path) as tar:
+            return sorted(tar.getnames()), json.load(tar.extractfile("config.json"))
+
+    names, cfg = read(TEST_ASSET)
+    fresh_names, fresh = read(release_asset["asset"])
+    assert names == fresh_names and cfg["format_version"] == fresh["format_version"]
+    assert _structure(cfg) == _structure(fresh)

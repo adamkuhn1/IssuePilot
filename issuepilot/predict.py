@@ -1,4 +1,4 @@
-"""Inference: (title, body) -> issue type and priority, with calibrated confidence.
+"""Inference: (title, body) -> issue type, with calibrated confidence.
 
 Deliberately light: onnxruntime + tokenizers + numpy (no torch, no transformers), so the
 GitHub Action installs in seconds. The bundle directory contains only data — an ONNX graph,
@@ -88,7 +88,7 @@ class IssuePilot:
         enc = self.config["encoding"]
         return build_input_ids(self.tok.encode(t, add_special_tokens=False).ids,
                                self.tok.encode(b, add_special_tokens=False).ids,
-                               self.template, enc["max_length"], enc["title_max_tokens"])
+                               self.template, enc["max_length"], enc["title_max_tokens"], enc.get("head_fraction", 0.7))
 
     def logits(self, sequences: List[List[int]]) -> Dict[str, np.ndarray]:
         length = max(len(s) for s in sequences)
@@ -117,8 +117,6 @@ class IssuePilot:
                            "threshold": threshold, "accepted": accepted,
                            "meets": {k: bool(p.max() >= v[top]) for k, v in info["thresholds"].items()},
                            "probabilities": {c: round(float(x), 4) for c, x in zip(info["classes"], p)}}
-                if task == "priority":
-                    r[task]["experimental"] = True  # priority is repository-dependent: a suggestion only
         return results
 
     def predict(self, title: str, body: str = "", repo: Optional[str] = None) -> dict:

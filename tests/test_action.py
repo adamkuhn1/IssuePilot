@@ -5,14 +5,13 @@ from __future__ import annotations
 import hashlib
 import io
 import json
-import sys
 import tarfile
 from pathlib import Path
 
 import pytest
+import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "action"))
-import triage  # noqa: E402
+import triage
 
 CONFIG = {**triage.DEFAULT_CONFIG}
 REPO_LABELS = {"bug", "enhancement", "question", "area/ui"}
@@ -291,14 +290,14 @@ def test_config_file_is_validated(monkeypatch):
     for body, match in ((b"min_precision: 90\n", "unknown keys"), (b"labels:\n  priority: p1\n", "bug/feature"),
                         (b"labels:\n  bug: 3\n", "bug/feature"), (b"labels:\n  bug: 'x`@org/team'\n", "backticks"),
                         (b"skip_bots: 'false'\n", "skip_bots")):
-        monkeypatch.setattr(gh.s, "get", lambda *a, **k: Resp(body))
+        monkeypatch.setattr(gh.s, "get", lambda *a, _body=body, **k: Resp(_body))
         with pytest.raises(ValueError, match=match):
             gh.config()
     monkeypatch.setattr(gh.s, "get", lambda *a, **k: Resp(b"- just\n- a list\n"))
     with pytest.raises(ValueError, match="mapping"):
         gh.config()
     monkeypatch.setattr(gh.s, "get", lambda *a, **k: Resp(b"!!python/object/apply:os.system ['id']"))
-    with pytest.raises(Exception):                                  # safe_load refuses to build objects
+    with pytest.raises(yaml.YAMLError):                             # safe_load refuses to build objects
         gh.config()
 
 
@@ -312,13 +311,13 @@ def test_github_client_errors_are_clear(monkeypatch):
         gh.add_labels(1, ["bug"])
 
 
-def test_end_to_end_with_real_bundle_in_every_mode(tiny_bundle):
+def test_end_to_end_with_real_bundle_in_every_mode(test_bundle):
     from issuepilot.predict import IssuePilot
 
     for mode in ("suggest", "balanced", "strict"):
         logs = []
         d = triage.run(payload(title="Crash when saving", body="Segfault after upgrade"), FakeGitHub(), IssuePilot,
-                       lambda: tiny_bundle, mode, log=logs.append)
+                       lambda: test_bundle, mode, log=logs.append)
         assert "calibrated confidence" in logs[0]
         assert all(l in ("bug", "enhancement", "question") for l in d.add_labels)
         assert mode != "suggest" or d.add_labels == []

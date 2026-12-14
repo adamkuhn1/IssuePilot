@@ -14,16 +14,14 @@ Issues carrying labels of two different classes are kept apart as "ambiguous": t
 scored as right or wrong, only inspected.
 
     GITHUB_TOKEN=$(gh auth token) python scripts/collect_realworld.py
-Outputs (artifacts/realworld/): realworld_issues.jsonl, manual_review.csv, collection.json
+Outputs (artifacts/realworld/): realworld_issues.jsonl, collection.json
 """
 from __future__ import annotations
 
-import csv
 import hashlib
 import json
 import os
 import random
-import re
 import sys
 import time
 from pathlib import Path
@@ -43,7 +41,8 @@ REPOS = {
     "nlohmann/json":            {"bug": ["kind: bug"], "feature": ["kind: enhancement/improvement"], "question": ["kind: question"]},
     "gohugoio/hugo":            {"bug": ["Bug"], "feature": ["Enhancement"], "question": ["Question"]},
     "rubocop/rubocop":          {"bug": ["bug"], "feature": ["feature request", "enhancement"], "question": ["question"]},
-    "axios/axios":              {"bug": ["issue::bug"], "feature": ["issue::feature", "issue::enhancement"], "question": ["issue::question"]},
+    "axios/axios":              {"bug": ["issue::bug"], "feature": ["issue::feature", "issue::enhancement"],
+                                 "question": ["issue::question"]},
     "Alamofire/Alamofire":      {"bug": ["bug"], "feature": ["feature request", "enhancement"], "question": ["question", "support"]},
     "pydantic/pydantic":        {"bug": ["bug V2", "bug V1"], "feature": ["feature request"], "question": ["question"]},
     "tauri-apps/tauri":         {"bug": ["type: bug"], "feature": ["type: feature request"], "question": ["type: question"]},
@@ -115,7 +114,7 @@ def main():
     for repo, mapping in REPOS.items():
         label_to_class = {l: c for c, ls in mapping.items() for l in ls}
         pools, seen = {}, {}
-        for cls, labels in mapping.items():
+        for labels in mapping.values():
             for label in labels:
                 for i in candidates(s, repo, label):
                     seen[i["number"]] = i
@@ -160,25 +159,8 @@ def main():
         "n_random_sample": sum(r["in_random_sample"] for r in rows),
         "n_maintainer_sample": sum(r["in_maintainer_sample"] for r in rows),
         "collected_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=1))
-    write_manual_review(rows, random.Random(SEED + 1))
     print(f"{len(rows)} scored + {len(ambiguous)} ambiguous issues -> {path} (sha256 {sha[:12]})")
 
-
-def write_manual_review(rows, rng, per_class=15):
-    """A stratified sample (maintainer-labelled issues, by class) for independent human review:
-    no model predictions, and the maintainer label is in the last column so you can cover it."""
-    picked = []
-    for cls in ("bug", "feature", "question"):
-        pool = [r for r in rows if r["label"] == cls and r["in_maintainer_sample"]]
-        picked += rng.sample(pool, min(per_class, len(pool)))
-    rng.shuffle(picked)
-    with open(OUT / "manual_review.csv", "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["uid", "url", "title", "body_excerpt", "your_label (bug/feature/question/unclear)",
-                    "notes", "maintainer_label", "label_source"])
-        for r in picked:
-            body = re.sub(r"\s+", " ", r["body"])[:600]
-            w.writerow([r["uid"], r["url"], r["title"], body, "", "", r["label"], r["label_source"]])
 
 
 if __name__ == "__main__":

@@ -9,22 +9,20 @@ import pytest
 import torch
 
 from issuepilot import train as train_mod
-from issuepilot.train import TrainConfig, evaluate_final, run_experiment
-from tests.conftest import TINY_MODEL
+from issuepilot.train import TrainConfig, config_from_json, evaluate_final, run_experiment
+from tests.fixtures import TINY_MODEL
 
 FAST = dict(model_name=TINY_MODEL, epochs=1, batch_size=16, max_length=64, title_max_tokens=16, lr=1e-3)
 
 
-def test_multitask_run_completes_and_is_not_repeated(tiny_run, synthetic):
+def test_run_completes_and_is_not_repeated(tiny_run, synthetic):
     run_dir, metrics = tiny_run
     assert (run_dir / "status").read_text() == "completed" and not (run_dir / "checkpoint.pt").exists()
-    for task in ("type", "priority"):
-        splits = metrics["tasks"][task]["splits"]
-        assert {"val_repo", "dev_unseen"} <= set(splits) and "test_final" not in splits
-    assert "elevated" in metrics["tasks"]["priority"]["splits"]["val_repo"]["priority"]
+    splits = metrics["tasks"]["type"]["splits"]
+    assert {"val_repo", "dev_unseen"} <= set(splits) and "test_final" not in splits
     z = np.load(run_dir / "predictions.npz")
     assert z["dev_unseen__type__logits"].shape[0] == len(z["dev_unseen__type__uids"])
-    cfg = TrainConfig(**{**json.loads((run_dir / "config.json").read_text())["config"], "tasks": ("type", "priority")})
+    cfg = config_from_json(json.loads((run_dir / "config.json").read_text())["config"])
     again = run_experiment(cfg, synthetic[0], run_dir.parent, "synthetic-v")      # completed -> loaded, not retrained
     assert again["tasks"]["type"]["temperature"] == metrics["tasks"]["type"]["temperature"]
     with pytest.raises(ValueError):                                              # same name, different config
@@ -61,23 +59,19 @@ def test_resume_after_interruption(synthetic, tmp_path, monkeypatch):
     assert (tmp_path / "resume" / "status").read_text() == "completed" and len(metrics["history"]) == 2
 
 
-@pytest.mark.parametrize("trainable_layers", [0, 1])
-def test_frozen_probe_and_partial_fine_tuning(synthetic, tmp_path, trainable_layers):
-    cfg = TrainConfig(name=f"strategy_{trainable_layers}", trainable_layers=trainable_layers, **FAST)
+def test_partial_fine_tuning_with_label_set_masking(synthetic, tmp_path):
+    cfg = TrainConfig(name="partial_masked", trainable_layers=1, label_set_masking=True, label_smoothing=0.1, **FAST)
     m = run_experiment(cfg, synthetic[0], tmp_path, "synthetic-v")
-    res = m["resources"]
-    if trainable_layers == 0:
-        head = (32 + 1) * 3                                                      # tiny model: hidden 32, 3 classes
-        assert res["trainable"] == head and m["history"][0]["C"] > 0             # only the head: a linear probe
-    else:
-        assert 0 < res["trainable"] < res["total"]
+    assert 0 < m["resources"]["trainable"] < m["resources"]["total"]
+    assert m["tasks"]["type"]["classes"] == ["bug", "feature", "question"]
 
 
-def test_label_set_masking_and_two_level_priority_run(synthetic, tmp_path):
-    cfg = TrainConfig(name="masked_2level", tasks=("type", "priority"), label_set_masking=True,
-                      priority_scheme="2level", label_smoothing=0.1, **FAST)
-    m = run_experiment(cfg, synthetic[0], tmp_path, "synthetic-v")
-    assert m["tasks"]["priority"]["classes"] == ["normal", "elevated"]
+def test_configs_of_removed_experiments_are_refused(tiny_run):
+    saved = json.loads((tiny_run[0] / "config.json").read_text())["config"]
+    old = {**saved, "tasks": ["type"], "priority_scheme": "4level", "priority_loss_weight": 1.0}
+    assert config_from_json(old) == config_from_json(saved)             # type-only runs from before still load
+    with pytest.raises(ValueError, match="aa4dc49"):
+        config_from_json({**saved, "tasks": ["type", "priority"]})
 
 
 def test_final_test_is_guarded(tiny_run, synthetic):
@@ -106,16 +100,15 @@ def test_export_onnx_matches_torch_and_serving_matches_training(tiny_run, tiny_b
     onnx_logits = np.concatenate([fp32.logits([s])["type"] for s in serve_ids])
     assert np.abs(torch_logits - onnx_logits).max() < 1e-3
     out = IssuePilot(tiny_bundle).predict(sample.title.iloc[0], sample.body.iloc[0], sample.repo.iloc[0])
-    assert set(out) == {"type", "priority"} and out["priority"]["experimental"]
+    assert set(out) == {"type"}
     assert out["type"]["meets"]["precision_95"] == out["type"]["accepted"]               # default threshold set
     assert (out["type"]["label"] is None) == (not out["type"]["accepted"])
     cfg_json = json.loads((tiny_bundle / "config.json").read_text())
     assert cfg_json["tasks"]["type"]["temperature"] == metrics["tasks"]["type"]["temperature"]
 
 
-def test_benchmark_and_v1_checkpoint_export(tiny_run, tiny_bundle, synthetic, tmp_path):
-    from issuepilot.export import benchmark, export_v1_run, package
-    from issuepilot.predict import IssuePilot
+def test_benchmark_and_package(tiny_run, tiny_bundle, synthetic, tmp_path):
+    from issuepilot.export import benchmark, package
 
     df = synthetic[0]
     sample = df[(df.split_v2 == "dev_unseen") & (df.type_id >= 0)].head(12)
@@ -126,26 +119,11 @@ def test_benchmark_and_v1_checkpoint_export(tiny_run, tiny_bundle, synthetic, tm
     assert table.loc["torch", "p50_ms"] > 0 and 0 < table.loc["onnx_fp32", "peak_rss_mb"] < 4000
     assert len(package(tiny_bundle, tmp_path / "b.tar.gz")) == 64
 
-    # A v1-format run directory (keys heads.type_task.fc.*) built from a fresh tiny model.
-    from issuepilot.model import IssueClassifier
-
-    v1_dir = tmp_path / "s1_v1"
-    v1_dir.mkdir()
-    m = IssueClassifier(TINY_MODEL, {"type": 3})
-    state = {k.replace("heads.type_task.", "heads.type_task.fc."): v for k, v in m.state_dict().items()}
-    torch.save({"state": state}, v1_dir / "best_model.pt")
-    (v1_dir / "config.json").write_text(json.dumps({"data_version": "f4c62f64ed", "train_config": {
-        "model_name": TINY_MODEL, "tasks": ["type"], "max_length": 64, "title_max_tokens": 16}}))
-    rng = np.random.default_rng(0)
-    np.savez(v1_dir / "predictions.npz", val__type__logits=rng.normal(size=(200, 3)), val__type__labels=rng.integers(0, 3, 200))
-    bundle = export_v1_run(v1_dir, tmp_path / "v1_bundle", synthetic[1], quantize=False)
-    assert IssuePilot(bundle).predict("crash on start", "segfault")["type"]["prediction"] in ("bug", "feature", "question")
 
 
 def test_release_is_verified_single_backend_and_loadable_by_the_action(tiny_run, tiny_bundle, synthetic, tmp_path,
                                                                      monkeypatch):
     import hashlib
-    import sys
     import tarfile
     from pathlib import Path
 
@@ -170,14 +148,13 @@ def test_release_is_verified_single_backend_and_loadable_by_the_action(tiny_run,
     assert rel["sha256"] == hashlib.sha256(asset.read_bytes()).hexdigest()           # hash of the final archive
     with tarfile.open(asset) as tar:
         assert sorted(tar.getnames()) == ["config.json", "model.onnx", "tokenizer.json"]   # one backend only
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "action"))
     import triage
 
     unpacked = tmp_path / "unpacked"
     triage.extract_bundle(asset.read_bytes(), unpacked)
     triage.verify_bundle(unpacked)
     out = IssuePilot(unpacked).predict("Crash when saving", "Traceback ...")
-    assert set(out) == {"type"} and set(out["type"]["meets"]) == {"precision_90", "precision_95"}   # no priority
+    assert set(out) == {"type"} and set(out["type"]["meets"]) == {"precision_90", "precision_95"}
     cfg = json.loads((unpacked / "config.json").read_text())
     assert cfg["verification"]["passes"] and cfg["backend"] == "model.onnx"
 
@@ -187,14 +164,9 @@ def test_release_is_verified_single_backend_and_loadable_by_the_action(tiny_run,
     assert not (tmp_path / "rejected").exists()                                          # nothing packaged
 
 
-def test_results_tables(tiny_run, tmp_path):
-    from issuepilot.evaluate import results_table, v1_results_table
+def test_results_table(tiny_run):
+    from issuepilot.evaluate import results_table
 
-    table = results_table(tiny_run[0].parent, "priority")
-    assert "tiny_mtl" in table.index and {"val_repo_f1", "dev_unseen_f1", "dev_unseen_elevated_recall"} <= set(table)
+    table = results_table(tiny_run[0].parent)
+    assert "tiny" in table.index and {"val_repo_f1", "dev_unseen_f1", "dev_unseen_acc@p95"} <= set(table)
     assert not any(c.startswith("test_final") for c in table)
-    v1 = tmp_path / "s1_distilbert_full_type__abc"
-    v1.mkdir()
-    (v1 / "metrics.json").write_text(json.dumps({"tasks": {"type": {"val": {"macro_f1": 0.768},
-                                                                    "test_unseen_repo": {"macro_f1": 0.738}}}}))
-    assert v1_results_table(tmp_path).loc[v1.name, "dev_unseen_f1"] == 0.738

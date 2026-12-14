@@ -2,7 +2,7 @@
 
 | part | where | licence |
 |---|---|---|
-| IssuePilot source code (`issuepilot/`, `action/`, `scripts/`, `tests/`, notebooks, `archive/`) and documentation | this repository | [MIT](../LICENSE) |
+| IssuePilot source code (`issuepilot/`, `action/`, `scripts/`, `tests/`, notebooks) and documentation | this repository | [MIT](../LICENSE) |
 | Model weights (`model.onnx` in the `model-v2.0.0` release asset) | GitHub release | Fine-tuned from [`distilbert-base-uncased`](https://huggingface.co/distilbert/distilbert-base-uncased), which is Apache-2.0. The fine-tuned weights are a derivative work and are distributed under **Apache-2.0**. |
 | Tokenizer (`tokenizer.json` in the release asset) | GitHub release | Unchanged from `distilbert-base-uncased`, **Apache-2.0**. |
 | Python dependencies | installed by `pip`, not redistributed | Each under its own licence. The Action installs onnxruntime (MIT), tokenizers, requests and huggingface-hub (Apache-2.0), numpy and protobuf (BSD-style), PyYAML (MIT), and their pinned transitive dependencies (`action/requirements.txt`). Training also uses torch, pandas and scikit-learn (BSD-style), and transformers and onnx (Apache-2.0). |

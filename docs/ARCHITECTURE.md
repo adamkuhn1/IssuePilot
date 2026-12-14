@@ -31,7 +31,7 @@ flowchart LR
 |---|---|---|
 | clean | `issuepilot/text.py` | Removes template headings, checkboxes, HTML comments, URLs and `[BUG]`-style title markers, and shortens long logs. |
 | tokenize | `issuepilot/predict.py` (`build_input_ids`) | Builds `[CLS] title [SEP] body [SEP]`, at most 256 tokens. A long body keeps its head (70%) and tail (30%), because error output is usually at the end. Training and serving call this same function. |
-| model | `issuepilot/model.py` | DistilBERT, mean-pooled over real tokens, then one linear layer per task. |
+| model | `issuepilot/model.py` | DistilBERT, mean-pooled over real tokens, then one linear layer over the three classes. |
 | train | `issuepilot/train.py` | Cross-entropy with **label-set masking**: the softmax in the loss covers only the classes the issue's repository uses. At inference all three classes are scored. |
 | calibrate | `issuepilot/evaluate.py` | One temperature `T` (1.78), fitted on validation repositories: `p = softmax(logits / T)`. |
 | thresholds | `issuepilot/evaluate.py`, `issuepilot/release.py` | For each class, the lowest confidence at which accepted predictions reach 90% (`balanced`) or 95% (`strict`) precision, with at least 30 accepted. Fitted on 7 development repositories. |

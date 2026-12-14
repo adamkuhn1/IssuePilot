@@ -18,8 +18,9 @@ from .predict import PROBE_A, PROBE_B, PairTemplate, build_input_ids
 class IssueEncoder:
     """Hugging Face tokenizer -> lists of token ids, using the shared `build_input_ids`."""
 
-    def __init__(self, tokenizer, max_length: int = 256, title_max_tokens: int = 48):
+    def __init__(self, tokenizer, max_length: int = 256, title_max_tokens: int = 48, head_fraction: float = 0.7):
         self.tok, self.max_length, self.title_max_tokens = tokenizer, max_length, title_max_tokens
+        self.head_fraction = head_fraction
         tokenizer.model_max_length = int(1e9)  # we truncate ourselves
         ids = lambda texts: tokenizer(texts, add_special_tokens=False)["input_ids"]
         self.template = PairTemplate.from_ids(tokenizer(PROBE_A, PROBE_B)["input_ids"], *ids([PROBE_A, PROBE_B]))
@@ -28,7 +29,8 @@ class IssueEncoder:
     def encode(self, titles: Sequence[str], bodies: Sequence[str]) -> List[List[int]]:
         t_ids = self.tok(list(titles), add_special_tokens=False)["input_ids"]
         b_ids = self.tok(list(bodies), add_special_tokens=False)["input_ids"]
-        return [build_input_ids(t, b, self.template, self.max_length, self.title_max_tokens) for t, b in zip(t_ids, b_ids)]
+        return [build_input_ids(t, b, self.template, self.max_length, self.title_max_tokens, self.head_fraction)
+                for t, b in zip(t_ids, b_ids)]
 
 
 def pad_batch(sequences: List[List[int]], pad_id: int) -> Dict[str, torch.Tensor]:
@@ -52,9 +54,8 @@ class IssueClassifier(nn.Module):
                         else AutoModel.from_config(AutoConfig.from_pretrained(model_name)))
         hidden = self.encoder.config.hidden_size
         self.dropout = nn.Dropout(dropout)
-        # One linear layer per task on top of the same pooled representation. With two tasks
-        # this is multi-task learning: both losses update the shared encoder.
-        # (ModuleDict keys get a "_task" suffix because nn.Module already has a .type() method.)
+        # A linear head on the pooled representation, keyed by task ("type"). The keyed layout is what
+        # saved checkpoints and the bundle format use. Keys get a "_task" suffix because nn.Module has .type().
         self.tasks = list(num_classes)
         self.heads = nn.ModuleDict({f"{task}_task": nn.Linear(hidden, n) for task, n in num_classes.items()})
 
@@ -91,12 +92,3 @@ def set_trainable_layers(model: IssueClassifier, trainable_layers) -> None:
 def count_parameters(model: nn.Module) -> dict:
     return {"total": sum(p.numel() for p in model.parameters()),
             "trainable": sum(p.numel() for p in model.parameters() if p.requires_grad)}
-
-
-def load_v1_checkpoint(model: IssueClassifier, path) -> None:
-    """Load a v1 run's best_model.pt (keys `heads.<task>_task.fc.*`) into the V2 model."""
-    state = torch.load(path, map_location="cpu", weights_only=True)["state"]
-    renamed = {k.replace("_task.fc.", "_task."): v for k, v in state.items()}
-    missing, unexpected = model.load_state_dict(renamed, strict=False)
-    if unexpected or any(not k.startswith("encoder.embeddings.position_ids") for k in missing):
-        raise ValueError(f"v1 checkpoint mismatch: missing={missing[:5]} unexpected={unexpected[:5]}")
