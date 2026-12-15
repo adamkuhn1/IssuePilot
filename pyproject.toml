@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "issuepilot"
+dynamic = ["version"]
+description = "GitHub issue-type triage (bug / feature / question) with calibrated abstention"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+# Inference only: enough to load a release bundle and classify issues (no torch).
+dependencies = ["numpy>=2.0", "onnxruntime>=1.20", "tokenizers>=0.20"]
+
+[project.optional-dependencies]
+# Data collection, training, evaluation and export. Exact tested versions: requirements.txt.
+train = [
+    "torch>=2.4", "transformers>=4.45", "huggingface-hub", "pandas>=2.2", "pyarrow", "scipy", "scikit-learn",
+    "matplotlib", "requests", "pyyaml", "onnx", "onnxscript",
+]
+dev = ["pytest", "ruff", "nbclient", "nbformat", "ipykernel"]
+
+[project.urls]
+Repository = "https://github.com/adamkuhn1/IssuePilot"
+
+[tool.setuptools]
+packages = ["issuepilot"]
+
+[tool.setuptools.dynamic]
+version = { attr = "issuepilot.__version__" }
+
+[tool.pytest.ini_options]
+pythonpath = [".", "action"]   # action/ holds triage.py, the Action entry point
+testpaths = ["tests"]
+filterwarnings = [
+    # third-party noise on import (torch/transformers/onnx); our own deprecations still surface
+    "ignore::DeprecationWarning:torch.*",
+    "ignore::DeprecationWarning:transformers.*",
+    "ignore::DeprecationWarning:onnx.*",
+    "ignore::DeprecationWarning:onnxscript.*",
+]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+ignore = [
+    "E731",  # small named lambdas are used deliberately
+    "E741",  # `l` for a label inside short comprehensions
+    "B905",  # zip() over sequences built together; strict= adds noise
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["issuepilot", "tests", "triage"]

@@ -1,0 +1,7 @@
+# Keeps the SHA-pinned GitHub Actions in .github/workflows and action/action.yml current.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ["/", "/action"]
+    schedule:
+      interval: monthly

@@ -6,6 +6,12 @@ experiment that was run, and what did not work.
 Status key: ✅ executed in Google Colab and checked against the notebook output (`notebooks/training.ipynb` on a T4,
 `notebooks/release.ipynb` on CPU) · 💻 executed locally on CPU.
 
+**Code for these results.** Everything below was produced by the code and notebooks at commit
+[`aa4dc49`](https://github.com/adamkuhn1/IssuePilot/tree/aa4dc49). Notebook section numbers (§) refer to that
+version. The current repository keeps only what the shipped model needs: the training recipe of `e4`, the
+release pipeline and the Action. The other experiments (frozen and partially frozen encoders, learned priority),
+the data-audit module, the V1 code and the pre-registered V2 plan are at that commit.
+
 ## 1. Data
 
 * **52,415 issues from 27 active open-source repositories** (2019–2026), collected with the GitHub REST API in
@@ -30,7 +36,7 @@ repositories: BERT won on V1's validation split and lost on unseen repositories.
 
 | split | repositories | issues | used for |
 |---|---|---|---|
-| train (+ val_iid, test_iid, test_temporal) | 17 others | 20,378 train | training; in-distribution checks |
+| train (+ val_iid, test_iid, test_temporal) | 17 others | 20,378 train, 18,036 with a type label | training; in-distribution checks |
 | `val_repo` | kubernetes, aspnetcore, pandas | 6,471 | every decision: early stopping, model choice, temperature |
 | `dev_unseen` | ray, terminal, terraform, ClickHouse | 7,806 | development benchmark (V1's unseen set, already inspected) |
 | `test_final` | dart-lang/sdk, keycloak, zulip | 6,367 | scored **once**, after all choices, behind a code guard |
@@ -179,8 +185,6 @@ nlohmann/json (C++), hugo (Go), rubocop (Ruby), axios and jest (JavaScript), Ala
 * Template skew (💻): new repositories have no learned boilerplate list, so the model sees their template prose.
   On the development repositories that prose is 0–4.4% of body characters after generic cleaning, so no
   template-fetching was added; the real-world numbers measure this deployment condition directly.
-* `artifacts/realworld/manual_review.csv`: 45 maintainer-labelled issues (15 per class) for independent human
-  review, without model predictions.
 
 **Results** (release notebook §7, shipped bundle, thresholds fixed in §3):
 
@@ -235,7 +239,7 @@ suggestions.
   coverage and bring bug and question into strict mode.
 * **Ambiguous issues** (7, two category labels): the model agreed with one of the labels on all 7; one
   (tauri#14092, feature + question → question) cleared the balanced threshold.
-* Manual review (`manual_review.csv`) has not been completed, so human–maintainer agreement is not reported.
+* No independent human review of the labels was done, so human–maintainer agreement is not reported.
 
 **Limitations of this evaluation:** 227 issues from 11 repositories is small; the confidence interval spans
 about 12 F1 points, `question` rests on 50 issues, and per-language results on 12–47.
@@ -244,7 +248,8 @@ about 12 F1 points, `question` rests on 50 issues, and per-language results on 1
 
 Same data, V1 splits (validation from training repositories): DistilBERT .738 macro-F1 on unseen repositories
 (CI .726–.748), BERT-base .713, TF-IDF .693; ECE .068 → .033 with T = 1.21. V1 and V2 numbers are not directly
-comparable: V2 trains on 20,378 instead of 28,467 issues. V1 code, notebook and documents: `archive/v1/`.
+comparable: V2 trains on 20,378 instead of 28,467 issues. V1 code, notebook and documents: `archive/v1/` at
+commit [`aa4dc49`](https://github.com/adamkuhn1/IssuePilot/tree/aa4dc49/archive/v1).
 
 ## 10. Live integration (✅ GitHub-hosted runners)
 
@@ -253,13 +258,89 @@ labelling, abstention, preservation of human labels, idempotent re-runs, one-tim
 failure on a wrong checksum, a missing model or missing permissions. A job took 15–25 s (median 20 s). Two
 logging bugs were found and fixed. Run links and timings: [LIVE_TEST.md](LIVE_TEST.md).
 
-## 11. Not done, on purpose
+## 11. V3: a larger model, evaluated and not promoted (✅ Colab)
 
-Larger models (RoBERTa/DeBERTa), LoRA, ensembles, hyper-parameter sweeps, longer inputs, re-collection,
-relabelling from model output, LLM labels.
+V3 asked whether more data or a stronger encoder would beat v2.0.0 on repositories it never saw. Every rule below
+was fixed before the first V3 model was trained; v2.0.0 was never modified during the work.
 
-The most plausible next experiment is a **512-token input**. The length review now supports it: on dev_unseen,
-truncated issues score macro-F1 .678 against .73–.82 for shorter bands (n 3,254 truncated), and on the fresh
-repositories 71.4% against 79.8% accuracy. It was not run because model development is closed for this release.
-The second is **question**: more question-labelled training repositories, since the class is both the weakest
-and the one with the noisiest thresholds.
+**Method.**
+
+* **Selection data:** pooled `val_repo` + `dev_unseen` (7 repositories, never trained on). A change was kept only if
+  its mean macro-F1 over **3 seeds** rose by ≥ max(0.015, 2 × the e4 seed s.d.) and neither split fell by more
+  than 0.01. A larger model also had to beat the cheapest eligible recipe by the same rule.
+* **Seed noise was measured, not assumed:** e4 was retrained with two more seeds (s.d. .004). The candidate is its
+  pre-fixed seed-42 run, not its best seed.
+* **Training supplement:** issues from 32 additional repositories (8 languages) chosen from a label survey of 85, with
+  bot, duplicate and cross-split near-duplicate removal against every evaluation repository.
+* **Sealed final set:** 8 further repositories, assigned at random and collected **before any V3 training**: 537
+  scored issues (Chart.js, eslint, vault, helm, numpy, protobuf, pip, rust-analyzer). Its SHA-256 was recorded at
+  collection and checked before scoring. It was scored exactly once per model, with every use logged.
+* **Promotion rule (pre-registered):** the candidate replaces v2.0.0 only if it passed the development rule, its
+  macro-F1 gain has a paired 90 % interval above 0 (repositories resampled), and in **both** balanced and strict
+  mode it accepts ≥ 30 predictions with accepted accuracy ≥ 90 % / 95 %, not more than 0.02 below v2.0.0, and
+  coverage not more than 0.02 below v2.0.0. It must also fit the Action's CPU budget. Accuracy and coverage are
+  judged together, so a model cannot qualify by abstaining.
+* **v2.0.0 as shipped:** on the sealed set it was scored with the published release asset itself, so its real
+  thresholds and ONNX graph were used.
+
+**Development results** (pooled development repositories; mean over seeds where 3 were run):
+
+| recipe | seeds | macro-F1 | question F1 | coverage at 95 % | kept? |
+|---|---|---|---|---|---|
+| e4 (v2.0.0 recipe) | 3 | .708 ± .004 | .537 | 6.0 % | baseline |
+| 512-token input | 1 | .706 | .547 | 1.3 % | no (−.002) |
+| regularisation (lr, weight decay, smoothing, dropout) | 1 | .716 | .545 | 1.9 % | no (+.008) |
+| top-2 layers trained only | 1 | .716 | .543 | 7.9 % | no (+.008) |
+| e4 + supplement | 1 | .716 | .542 | 12.6 % | no (+.008) |
+| **RoBERTa-base + supplement** | 3 | **.746 ± .004** | **.591** | 15.4 % | **yes** (+.038; val_repo +.028, dev_unseen +.046) |
+
+The longer input, the regularisation and partial fine-tuning did not help, which closes the 512-token hypothesis
+from V2. DeBERTa-v3-base was not run: its usual margin over RoBERTa is at or below the keep threshold, at about
+1.7× the GPU time.
+
+**Benchmarks that were reported but never used to choose** (candidate = RoBERTa-base + supplement, seed 42):
+
+| benchmark | v2.0.0 | candidate |
+|---|---|---|
+| V2 final test, 3 repositories (n 5,399): macro-F1 / accuracy | .710 / 76.5 % | .767 / 81.1 % |
+| NLBSE'24 test (n 1,500): macro-F1 / question F1 | .722 / .654 | .753 / .694 |
+| NLBSE'24 without vscode, a training repository (n 1,200): macro-F1 | .716 | .757 |
+| 11-repository real-world set (n 227): macro-F1, paired 90 % CI of the gain | .721 | .754 (gain −.020 … +.090) |
+| same: balanced coverage / accepted accuracy | 32.2 % / 94.5 % | 48.5 % / 89.1 % |
+| CPU latency, PyTorch, 2 threads: median / p95 | 223 / 535 ms | 428 / 1,181 ms |
+| weights / parameters | 266 MB / 66M | 499 MB / 125M |
+
+**Sealed evaluation** (537 scored issues, 8 repositories; paired, repositories resampled):
+
+| criterion | required | v2.0.0 | RoBERTa | result |
+|---|---|---|---|---|
+| development keep rule | pass | — | +.038, 3 seeds | pass |
+| macro-F1 gain, 90 % CI | lower bound > 0 | — | +.025 (−.007 … +.057) | **fail** |
+| balanced: accepted predictions | ≥ 30 | 154 | 240 | pass |
+| balanced: accepted accuracy | ≥ 90 %, ≥ v2 − 0.02 | 89.0 % | 83.3 % | **fail** (both) |
+| balanced: coverage | ≥ v2 − 0.02 | 28.7 % | 44.7 % | pass |
+| strict: accepted predictions | ≥ 30 | 23 | 56 | pass |
+| strict: accepted accuracy | ≥ 95 %, ≥ v2 − 0.02 | 87.0 % | 92.9 % | **fail** (≥ 95 %) |
+| strict: coverage | ≥ v2 − 0.02 | 4.3 % | 10.4 % | pass |
+
+**Decision: v2.0.0 stays.** RoBERTa was better on every classification benchmark and labelled far more issues.
+But its macro-F1 gain on the sealed set was not distinguishable from zero, and in balanced mode it bought
+coverage with precision: 83.3 % of its labels were right, against 89.0 % for v2.0.0. Thresholds were not
+re-fitted after the sealed scores were seen, and no other candidate was tried. Because the statistical rule
+failed, no ONNX release was built; the CPU budget was therefore not reached.
+
+**What the sealed set says about v2.0.0 itself.** Its thresholds were chosen on development repositories to give
+90 % and 95 % precision. On the sealed repositories, its balanced labels were 89.0 % correct (137 of 154) and its
+strict labels 87.0 % (20 of 23, fewer than the 30 needed for a firm claim). Both are below target. On the first
+fresh set they were above it (94.5 % and 100 %). The precision targets therefore do not transfer reliably to every
+new repository. This is why `suggest` is the default and labelling is opt-in.
+
+**Code and data.** The V3 tooling embeds the sealed issues, so it is kept in a private research branch. The
+method, rules and results are recorded here. The training supplement is not redistributed.
+
+## 12. Not done, on purpose
+
+DeBERTa (see §11), LoRA, ensembles, hyper-parameter sweeps, re-collection, relabelling from model output, LLM
+labels. Model development is closed. The clearest open problem is **precision transfer**: per-class thresholds
+fitted on development repositories over-promise on some new ones (§11). Per-repository calibration from a
+maintainer's first few labels would be the next thing to try, and `question` remains the weakest class.

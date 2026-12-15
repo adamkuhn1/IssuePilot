@@ -13,3 +13,6 @@ __pycache__/
 *.tar.gz
 artifacts/local_replica/
 .ipynb_checkpoints/
+
+# small synthetic release asset for the Action tests (scripts/make_test_asset.py)
+!tests/data/tiny-release.tar.gz

@@ -1,10 +1,7 @@
 """Classical baselines: majority class and TF-IDF + logistic regression.
 
-TF-IDF turns each issue into a sparse vector: one dimension per word/word-pair (and per
-3-5 character piece, which copes with identifiers like `NullPointerException`), weighted by
-how often it occurs in this issue and how rare it is overall. Logistic regression then
-learns one weight per dimension and class. It is fast, strong on text, and its weights are
-directly inspectable (audit.top_ngrams), which makes it the right first baseline.
+Features: word 1-2-grams plus character 3-5-grams (which cope with identifiers such as
+`NullPointerException`), TF-IDF weighted. The regularisation strength C is chosen on val_repo.
 """
 from __future__ import annotations
 
@@ -20,7 +17,8 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 
 from .evaluate import classification_metrics, evaluate_predictions, macro_f1
-from .train import EVAL_SPLITS, TrainConfig, select_rows, task_labels
+from .repos import TYPE_CLASSES
+from .train import EVAL_SPLITS, TrainConfig, select_rows
 
 
 def issue_text(df: pd.DataFrame) -> pd.Series:
@@ -42,13 +40,11 @@ class TfidfFeatures:
         return hstack([self.word.transform(texts), self.char.transform(texts)]).tocsr()
 
 
-def run_tfidf_baseline(df: pd.DataFrame, task: str, runs_dir, data_version: str, priority_scheme: str = "4level",
-                       C_grid=(0.1, 0.3, 1.0, 3.0), sample_weight_by_repo: bool = False, name: str = None,
-                       final: bool = False) -> dict:
+def run_tfidf_baseline(df: pd.DataFrame, runs_dir, data_version: str, C_grid=(0.1, 0.3, 1.0, 3.0),
+                       sample_weight_by_repo: bool = False, name: str = "tfidf_lr_type", final: bool = False) -> dict:
     """Fit on train, choose C on val_repo, evaluate on all development splits.
     `final=True` additionally scores test_final (use once, at the very end)."""
-    cfg = TrainConfig(name=name or f"tfidf_lr_{task}" + ("" if task == "type" else f"_{priority_scheme}"),
-                      tasks=(task,), priority_scheme=priority_scheme)
+    cfg = TrainConfig(name=name)
     run_dir = Path(runs_dir) / cfg.name
     if (run_dir / "status").exists() and (run_dir / "status").read_text() == "completed" and not final:
         print(f"✓ {cfg.name} already completed")
@@ -57,8 +53,7 @@ def run_tfidf_baseline(df: pd.DataFrame, task: str, runs_dir, data_version: str,
     t0 = time.time()
     splits = ["train"] + EVAL_SPLITS + (["test_final"] if final else [])
     rows = {s: select_rows(df, s, cfg) for s in splits}
-    rows = {s: r[task_labels(r, task, cfg) >= 0] for s, r in rows.items()}
-    ys = {s: task_labels(r, task, cfg) for s, r in rows.items()}
+    ys = {s: r["type_id"].to_numpy() for s, r in rows.items()}
     feats = TfidfFeatures()
     X = {"train": feats.fit_transform(issue_text(rows["train"]))}  # vocabulary from training data only
     X.update({s: feats.transform(issue_text(rows[s])) for s in splits[1:]})
@@ -73,7 +68,7 @@ def run_tfidf_baseline(df: pd.DataFrame, task: str, runs_dir, data_version: str,
         score = macro_f1(ys["val_repo"], clf.predict(X["val_repo"]))
         print(f"  {cfg.name} C={C}: val_repo macro-F1={score:.4f}")
         best = max(best, (score, C, clf), key=lambda b: b[0])
-    clf, n_cls = best[2], len(cfg.classes(task))
+    clf, n_cls = best[2], len(TYPE_CLASSES)
 
     def log_proba(Xs):  # log-probabilities act as logits: softmax(log p) = p
         p = np.full((Xs.shape[0], n_cls), 1e-9)
@@ -82,36 +77,33 @@ def run_tfidf_baseline(df: pd.DataFrame, task: str, runs_dir, data_version: str,
 
     lg = {s: log_proba(X[s]) for s in EVAL_SPLITS}
     metrics = {"name": cfg.name, "C": best[1], "resources": {"train_minutes": (time.time() - t0) / 60},
-               "tasks": {task: evaluate_predictions(lg, {s: ys[s] for s in EVAL_SPLITS},
-                                                    {s: rows[s]["repo"].to_numpy() for s in EVAL_SPLITS},
-                                                    cfg.classes(task), task)}}
+               "tasks": {"type": evaluate_predictions(lg, {s: ys[s] for s in EVAL_SPLITS},
+                                                      {s: rows[s]["repo"].to_numpy() for s in EVAL_SPLITS},
+                                                      TYPE_CLASSES)}}
     np.savez_compressed(run_dir / "predictions.npz",
-                        **{f"{s}__{task}__logits": lg[s] for s in EVAL_SPLITS},
-                        **{f"{s}__{task}__labels": ys[s] for s in EVAL_SPLITS},
-                        **{f"{s}__{task}__uids": rows[s]["issue_uid"].to_numpy(dtype=str) for s in EVAL_SPLITS})
-    (run_dir / "config.json").write_text(json.dumps({"config": {"model": "tfidf_lr", "task": task,
-                                                                "priority_scheme": priority_scheme, "C": best[1],
+                        **{f"{s}__type__logits": lg[s] for s in EVAL_SPLITS},
+                        **{f"{s}__type__labels": ys[s] for s in EVAL_SPLITS},
+                        **{f"{s}__type__uids": rows[s]["issue_uid"].to_numpy(dtype=str) for s in EVAL_SPLITS})
+    (run_dir / "config.json").write_text(json.dumps({"config": {"model": "tfidf_lr", "task": "type", "C": best[1],
                                                                 "sample_weight_by_repo": sample_weight_by_repo},
                                                      "data_version": data_version}, indent=1))
     (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=1, default=float))
     (run_dir / "status").write_text("completed")
     if final:
-        fin = classification_metrics(ys["test_final"], clf.predict(X["test_final"]), cfg.classes(task))
-        (run_dir / "final_test_metrics.json").write_text(json.dumps({task: fin}, indent=1))
+        fin = classification_metrics(ys["test_final"], clf.predict(X["test_final"]), TYPE_CLASSES)
+        (run_dir / "final_test_metrics.json").write_text(json.dumps({"type": fin}, indent=1))
         metrics["final"] = fin
-    s = metrics["tasks"][task]["splits"]
+    s = metrics["tasks"]["type"]["splits"]
     print(f"  {cfg.name}: " + "  ".join(f"{k}: F1={v['macro_f1']:.3f}" for k, v in s.items()))
     return metrics
 
 
-def majority_baseline(df: pd.DataFrame, task: str, priority_scheme: str = "4level") -> Dict[str, float]:
+def majority_baseline(df: pd.DataFrame) -> Dict[str, float]:
     """Macro-F1 of always predicting the most frequent training class."""
-    cfg = TrainConfig(name="majority", tasks=(task,), priority_scheme=priority_scheme)
-    y_train = task_labels(select_rows(df, "train", cfg), task, cfg)
-    majority = np.bincount(y_train[y_train >= 0]).argmax()
+    cfg = TrainConfig(name="majority")
+    majority = np.bincount(select_rows(df, "train", cfg)["type_id"]).argmax()
     out = {}
     for s in EVAL_SPLITS:
-        y = task_labels(select_rows(df, s, cfg), task, cfg)
-        y = y[y >= 0]
+        y = select_rows(df, s, cfg)["type_id"].to_numpy()
         out[s] = macro_f1(y, np.full_like(y, majority)) if len(y) else float("nan")
     return out

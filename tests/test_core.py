@@ -8,13 +8,24 @@ import torch
 import torch.nn.functional as F
 
 from issuepilot.dataset import near_duplicate_clusters, resolve, v2_split
-from issuepilot.evaluate import (choose_thresholds, coverage_curve, evaluate_predictions, expected_calibration_error,
-                                 fit_temperature, macro_f1, priority_metrics, selective_metrics, softmax)
-from issuepilot.repos import (BY_NAME, DEV_UNSEEN_REPOS, FINAL_TEST_REPOS, PRIORITY_CLASSES, REGISTRY, VAL_REPOS,
-                              type_classes_used)
+from issuepilot.evaluate import (
+    choose_thresholds,
+    coverage_curve,
+    evaluate_predictions,
+    expected_calibration_error,
+    fit_temperature,
+    macro_f1,
+    selective_metrics,
+    softmax,
+)
+from issuepilot.repos import BY_NAME, DEV_UNSEEN_REPOS, FINAL_TEST_REPOS, PRIORITY_CLASSES, REGISTRY, VAL_REPOS, type_classes_used
 from issuepilot.text import CleaningConfig, clean_body, clean_title, find_boilerplate_lines, mask_repo_mentions, prepare_issue
 from issuepilot.train import batches, class_weights, masked_cross_entropy
-from tests.conftest import make_v2_frame
+
+
+def make_v2_frame(rows):
+    """Minimal frame for split logic tests: rows = [(repo, v1_split)]."""
+    return pd.DataFrame(rows, columns=["repo", "split"])
 
 
 # ----------------------------------------------------------------------------- text
@@ -142,40 +153,11 @@ def test_per_class_thresholds_reach_target_precision_on_fit_data():
     assert curve[0]["coverage"] == 1.0 and curve[-1]["accuracy"] >= curve[0]["accuracy"]
 
 
-def test_priority_metrics():
-    y = np.array([0, 1, 2, 3, 3])
-    pred = np.array([0, 1, 1, 3, 0])
-    probs = np.eye(4)[pred]
-    r = priority_metrics(y, pred, probs, PRIORITY_CLASSES)
-    assert r["mae_levels"] == pytest.approx((0 + 0 + 1 + 0 + 3) / 5)
-    assert r["elevated"]["support"] == 3 and r["elevated"]["recall"] == pytest.approx(1 / 3)
-    r2 = priority_metrics(np.array([0, 1, 1]), np.array([0, 1, 0]), np.eye(2)[[0, 1, 0]], ["normal", "elevated"])
-    assert r2["elevated"]["recall"] == 0.5
-
-
 def test_evaluate_predictions_fits_on_val_repo_only():
     rng = np.random.default_rng(2)
     make = lambda n: (rng.normal(size=(n, 3)) * 3, rng.integers(0, 3, n), np.array(["a/b"] * n))
     (lv, yv, rv), (lt, yt, rt) = make(300), make(200)
     out = evaluate_predictions({"val_repo": lv, "dev_unseen": lt}, {"val_repo": yv, "dev_unseen": yt},
-                               {"val_repo": rv, "dev_unseen": rt}, ["bug", "feature", "question"], "type")
+                               {"val_repo": rv, "dev_unseen": rt}, ["bug", "feature", "question"])
     assert out["temperature"] == pytest.approx(fit_temperature(lv, yv))
     assert set(out["splits"]) == {"val_repo", "dev_unseen"} and "precision_95" in out["thresholds"]
-
-
-def test_label_audit_round_trip_through_csv(synthetic, tmp_path):
-    import json
-
-    from issuepilot.audit import label_audit_sample, label_audit_summary
-
-    df = synthetic[0]
-    sheet = label_audit_sample(df, n_per_class=5)
-    assert set(sheet.maintainer_label) <= {"bug", "feature", "question"} and (sheet.annotator_label == "").all()
-    sheet.to_csv(tmp_path / "a.csv", index=False)
-    blank = pd.read_csv(tmp_path / "a.csv")
-    assert label_audit_summary(blank) == {"annotated": 0}                    # nothing invented
-    blank["annotator_label"] = blank["annotator_label"].astype(object)
-    blank.loc[:3, "annotator_label"] = ["Bug", "feature", "unclear", "question"]
-    summary = label_audit_summary(blank)
-    assert summary["annotated"] == 4 and summary["unclear_share"] == 0.25
-    json.dumps(summary)
