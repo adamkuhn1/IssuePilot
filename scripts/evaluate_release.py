@@ -61,6 +61,8 @@ def evaluate(url: str, sha: str, work: Path, local_bundle: Path | None) -> None:
     cols = ["n", "accuracy", "macro_f1", "balanced_coverage", "balanced_precision", "strict_coverage", "strict_precision"]
     print("\nFresh repositories (ground truth = each project's own label):")
     print(report["overview"][cols].astype(float).round(3).to_string())
+    print("\nHow precise the applied labels are (95% Wilson interval, issues treated as independent):")
+    print(report["overview"][[f"{m}_{c}" for m in ("balanced", "strict") for c in ("n_labelled", "precision_ci")]].to_string())
     print("\nPer class (all scored issues):")
     print(report["per_class"].round(3).to_string())
 

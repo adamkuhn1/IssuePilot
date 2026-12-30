@@ -7,7 +7,7 @@ issue event JSON -> triage.main() -> download + sha256 check of a real release a
 The model is the tiny random test model, so *which* class it predicts is meaningless; to make
 the confident / uncertain paths deterministic, two copies of the release asset are re-packed
 with every threshold at 0 (always confident) or above 1 (always abstain). Live GitHub behaviour
-is NOT covered here: see README "Testing on a real repository".
+is NOT covered here: see docs/LIVE_TEST.md.
 """
 from __future__ import annotations
 
@@ -108,14 +108,15 @@ def assets():
 
 @pytest.fixture
 def action(monkeypatch, tmp_path, capsys):
-    """Returns run(title, body, asset=..., mode=..., comment=..., api=...) -> (exit code, stdout, summary, api)."""
+    """Returns run(title, body, asset=..., mode=..., comment=..., api=...) -> (exit code, stdout, summary, api).
+    `run.downloads` lists every request made to the model host."""
 
     def run(title="App crashes on start", body="Steps ...", asset=b"", mode="suggest", comment=False, api=None,
-            sha=None, labels=(), status=200):
+            sha=None, labels=(), status=200, user_type="User"):
         api = api or FakeGitHubAPI()
         event = {"action": "opened", "repository": {"full_name": REPO},
                  "issue": {"number": 7, "title": title, "body": body, "labels": [{"name": l} for l in labels],
-                           "user": {"login": "someone", "type": "User"}}}
+                           "user": {"login": "someone", "type": user_type}}}
         (tmp_path / "event.json").write_text(json.dumps(event))
         summary = tmp_path / "summary.md"
         summary.write_text("")
@@ -139,11 +140,12 @@ def action(monkeypatch, tmp_path, capsys):
             def iter_content(self, n):
                 return [asset[i:i + n] for i in range(0, len(asset), n)]
 
-        monkeypatch.setattr(triage.requests, "get", lambda url, timeout, stream: Resp())
+        monkeypatch.setattr(triage.requests, "get", lambda url, timeout, stream: run.downloads.append(url) or Resp())
         capsys.readouterr()
         code = triage.main()
         return code, capsys.readouterr().out, summary.read_text(), api
 
+    run.downloads = []
     return run
 
 
@@ -184,6 +186,20 @@ def test_maintainer_label_is_never_overridden(action, assets):
     api = FakeGitHubAPI(issue_labels=["question"])               # set by a maintainer after the event fired
     code, out, summary, api = action(*SCENARIOS["clear bug"], assets["confident"], mode="strict", comment=True, api=api)
     assert code == 0 and api.writes() == [] and api.issue_labels == ["question"] and "left unchanged" in summary
+
+
+@pytest.mark.parametrize("mode", ["suggest", "balanced", "strict"])
+@pytest.mark.parametrize("why,kwargs,note", [
+    ("opened by a bot", {"user_type": "Bot"}, "skipped: opened by a bot"),
+    ("already labelled", {"labels": ["bug"]}, "left unchanged: already labelled"),
+])
+def test_skipped_issues_never_contact_the_model_host(action, assets, mode, why, kwargs, note):
+    api = FakeGitHubAPI(issue_labels=kwargs.get("labels", ()))
+    code, out, summary, api = action(*SCENARIOS["clear bug"], assets["confident"], mode=mode, comment=True, api=api, **kwargs)
+    assert code == 0 and note in summary and api.writes() == []
+    assert action.downloads == []                                             # nothing was requested, not even headers
+    action(*SCENARIOS["clear bug"], assets["confident"], mode=mode)           # the same setup does download otherwise
+    assert len(action.downloads) == 1
 
 
 def test_repeated_execution_labels_and_comments_once(action, assets):

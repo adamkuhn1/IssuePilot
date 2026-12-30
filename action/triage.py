@@ -1,7 +1,10 @@
 """IssuePilot GitHub Action: suggest or apply a bug / feature / question label for a new issue.
 
-Flow:  event payload -> config (.github/issuepilot.yml) -> pinned model bundle (sha256-checked)
-       -> calibrated prediction -> decide() -> job summary, and (balanced/strict only) one label
+Flow:  event payload -> config (.github/issuepilot.yml) -> skip_reason() -> pinned model bundle
+       (sha256-checked) -> calibrated prediction -> decide() -> job summary, and (balanced/strict
+       only) one label
+Issues that need no prediction (opened by a bot, or already carrying a category label) are skipped
+before the 245 MB model is downloaded.
 
 Modes (action input `mode`):
   suggest   (default) report the predicted category and calibrated confidence in the job
@@ -25,6 +28,7 @@ Safety rules:
   patterns that were quadratic, and the worst crafted body measured ~2 s. Bundle entries are size-capped.
 * Re-running is safe: labels are re-read from the API (the event may be stale), so a second run
   sees the first run's label and does nothing; the comment carries a marker and is posted once.
+  They are read again just before writing, in case someone labelled the issue during the download.
 """
 from __future__ import annotations
 
@@ -72,23 +76,28 @@ def suggestion_comment(cls: str, label: str, confidence: float) -> str:
             "It is posted once and never changes labels.</sub>")
 
 
+def skip_reason(issue: dict, config: dict) -> Optional[str]:
+    """Why this issue needs no prediction, or None. Needs no model, so run() asks before downloading one."""
+    if config.get("skip_bots", True) and (issue.get("user") or {}).get("type") == "Bot":
+        return "skipped: opened by a bot"
+    existing = {l["name"].lower() for l in issue.get("labels", [])}
+    category = set(config["labels"].values()) | set(DEFAULT_CONFIG["labels"].values())   # configured or standard names
+    already = sorted(l for l in category if l.lower() in existing)
+    return f"left unchanged: already labelled {already}" if already else None
+
+
 def decide(issue: dict, prediction: dict, config: dict, repo_labels: set, mode: str,
            comment: bool = False) -> Decision:
     """What to do for one issue. No I/O, so every rule is unit-tested."""
     d = Decision()
-    if config.get("skip_bots", True) and (issue.get("user") or {}).get("type") == "Bot":
-        d.notes.append("skipped: opened by a bot")
-        return d
     t, type_labels = prediction["type"], config["labels"]
     meets = t["meets"]
     d.notes.append(f"prediction: {t['prediction']} (calibrated confidence {t['confidence']:.2f}; "
                    f"clears balanced threshold: {'yes' if meets['precision_90'] else 'no'}, "
                    f"strict threshold: {'yes' if meets['precision_95'] else 'no'})")
-    existing = {l["name"].lower() for l in issue.get("labels", [])}
-    category = set(type_labels.values()) | set(DEFAULT_CONFIG["labels"].values())   # configured or standard names
-    already = sorted(l for l in category if l.lower() in existing)
-    if already:
-        d.notes.append(f"left unchanged: already labelled {already}")
+    skip = skip_reason(issue, config)
+    if skip:
+        d.notes.append(skip)
         return d
     key = MODES[mode]
     label = type_labels.get(t["prediction"])
@@ -263,11 +272,21 @@ def run(event: dict, gh, predictor_factory, bundle_fetcher, mode: str, log=print
         log("skipped: pull request")
         return Decision()
     config = gh.config()
+    may_write = bool(MODES[mode] or comment)
+
+    def with_current_labels(issue: dict) -> dict:
+        """The event's label list can be stale. Only modes that can write to the issue spend an API call on it."""
+        return {**issue, "labels": gh.issue_labels(issue["number"])} if may_write else issue
+
+    issue = with_current_labels(issue)
+    skip = skip_reason(issue, config)
+    if skip:                                   # decided without the model, so it is never downloaded
+        log(f"#{issue['number']}: {skip}")
+        return Decision(notes=[skip])
     predictor = predictor_factory(bundle_fetcher())
     prediction = predictor.predict_batch([{"title": issue.get("title") or "", "body": issue.get("body") or "",
                                            "repo": repo}], threshold_key=MODES[mode] or "precision_95")[0]
-    if MODES[mode] or comment:
-        issue = {**issue, "labels": gh.issue_labels(issue["number"])}
+    issue = with_current_labels(issue)         # someone may have labelled it while the model was downloading
     decision = decide(issue, prediction, config, gh.repo_labels() if MODES[mode] else set(), mode, comment)
     for note in decision.notes:
         log(f"#{issue['number']}: {note}")

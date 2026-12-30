@@ -5,7 +5,9 @@ logits (for logistic regression, log-probabilities) and integer labels.
 
 Protocol (enforced by `evaluate_predictions`):
 * the temperature and the abstention thresholds are fitted on the *repository-disjoint*
-  validation split (`val_repo`) only, then applied unchanged to every other split;
+  validation split (`val_repo`) only, then applied unchanged to every other split. The shipped
+  bundle keeps that temperature, but its thresholds are re-fitted on `val_repo` + `dev_unseen`
+  pooled (`release.threshold_review`; docs/RESEARCH.md, section 5);
 * macro-F1 averages over the classes present in a split, so a repository without a 'question'
   label is not capped at 0.67.
 """
@@ -55,6 +57,18 @@ def bootstrap_ci(y: np.ndarray, pred: np.ndarray, groups: Optional[np.ndarray] =
                     for _ in range(n_boot)]
     vals = [macro_f1(y[i], pred[i]) for i in idx_sets]
     return [float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))]
+
+
+def wilson_interval(correct: int, n: int, z: float = 1.959964) -> tuple[float, float]:
+    """95% Wilson score interval for a proportion. Unlike the normal approximation it stays inside
+    [0, 1] and does not collapse to zero width at 0 of n or n of n, which matters for small counts.
+    It assumes independent issues; issues from one repository are not, so read it as a minimum width."""
+    if n == 0:
+        return 0.0, 1.0
+    p = correct / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return float(max(0.0, centre - half)), float(min(1.0, centre + half))
 
 
 # ----------------------------------------------------------------------------- calibration

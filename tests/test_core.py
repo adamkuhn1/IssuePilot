@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 import torch
 import torch.nn.functional as F
+from scipy.stats import binomtest
 
 from issuepilot.dataset import near_duplicate_clusters, resolve, v2_split
 from issuepilot.evaluate import (
@@ -17,6 +18,7 @@ from issuepilot.evaluate import (
     macro_f1,
     selective_metrics,
     softmax,
+    wilson_interval,
 )
 from issuepilot.repos import BY_NAME, DEV_UNSEEN_REPOS, FINAL_TEST_REPOS, PRIORITY_CLASSES, REGISTRY, VAL_REPOS, type_classes_used
 from issuepilot.text import CleaningConfig, clean_body, clean_title, find_boilerplate_lines, mask_repo_mentions, prepare_issue
@@ -135,6 +137,18 @@ def test_temperature_scaling_fixes_overconfidence():
     T = fit_temperature(logits, y)
     assert T > 2
     assert expected_calibration_error(softmax(logits, T), y)["ece"] < expected_calibration_error(softmax(logits), y)["ece"]
+
+
+@pytest.mark.parametrize("correct,n", [(39, 41), (10, 10), (137, 154), (20, 23), (0, 5), (5, 7)])
+def test_wilson_interval_matches_scipy(correct, n):
+    low, high = wilson_interval(correct, n)
+    reference = binomtest(correct, n).proportion_ci(method="wilson")
+    assert (low, high) == pytest.approx((reference.low, reference.high), abs=1e-6)
+    assert 0 <= low < correct / n + 1e-9 and correct / n - 1e-9 < high <= 1 and high - low > 0.05
+
+
+def test_wilson_interval_without_data_says_nothing():
+    assert wilson_interval(0, 0) == (0.0, 1.0)
 
 
 def test_per_class_thresholds_reach_target_precision_on_fit_data():

@@ -18,7 +18,9 @@ flowchart LR
   end
   A -- GitHub release --> F
   subgraph Runner["GitHub Actions runner (CPU)"]
-    EV[issue opened event] --> F[download + verify SHA-256]
+    EV[issue opened event] --> SK{bot, or already<br/>labelled?}
+    SK -- yes --> OUT0[run summary: skipped,<br/>nothing downloaded]
+    SK -- no --> F[download + verify SHA-256]
     F --> PR["clean → tokenize → ONNX →<br/>softmax(logits / T)"]
     PR --> DEC{decision rules}
     DEC --> OUT[run summary / label / one comment]
@@ -42,17 +44,21 @@ flowchart LR
 ## Decision rules (`action/triage.py`)
 
 1. Skip pull requests, and skip issues opened by bots unless `skip_bots: false`.
-2. Predict and log the class, the calibrated confidence and which thresholds it clears.
-3. In `balanced`/`strict` mode, or when `comment` is on, **re-read the issue's current labels** from the API.
+2. In `balanced`/`strict` mode, or when `comment` is on, **re-read the issue's current labels** from the API.
    Re-running a workflow replays the original event, whose label list may be out of date.
-4. If any category label is already present (the configured mapping or the defaults), leave the issue
-   unchanged. A human or issue-template label always wins.
-5. Otherwise, add the mapped label only if confidence clears that class's threshold for the chosen mode, and
+3. If any category label is already present (the configured mapping or the defaults), leave the issue
+   unchanged. A human or issue-template label always wins. Rules 1 to 3 (`skip_reason`) need no prediction, so
+   they run **before the model is downloaded**: a skipped issue costs no 245 MB download in any mode, and its
+   run summary gives the reason instead of a prediction.
+4. Download and verify the model, predict, and log the class, the calibrated confidence and which thresholds it
+   clears. Then read the labels once more (rule 2) and apply rule 3 again, in case someone labelled the issue
+   during the download.
+5. Add the mapped label only if confidence clears that class's threshold for the chosen mode, and
    the label already exists in the repository. The Action never creates or removes labels.
 6. Optional comment: when no label was added but the 90% threshold is cleared, post one comment. It carries a
    hidden `<!-- issuepilot -->` marker and is never posted twice.
 
-The decision logic (`decide`) does no I/O, so every rule is unit-tested.
+The decision logic (`skip_reason`, `decide`) does no I/O, so every rule is unit-tested.
 
 ## Security model
 

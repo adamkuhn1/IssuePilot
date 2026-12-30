@@ -74,11 +74,15 @@ maintainers'. The sealed set is 8 further repositories, collected before V3 bega
 
 | evaluation | `balanced`: labelled / correct | `strict`: labelled / correct |
 |---|---|---|
-| 115 maintainer-labelled issues, 11 repositories | 35.7% / 95.1% (39 of 41) | 8.7% / 100% (10 of 10) |
-| 537 sealed issues, 8 repositories | 28.7% / 89.0% (137 of 154) | 4.3% / 87.0% (20 of 23) |
+| 115 maintainer-labelled issues, 11 repositories | 35.7% / 95.1% (39 of 41; 84–99%) | 8.7% / 100% (10 of 10; 72–100%) |
+| 537 sealed issues, 8 repositories | 28.7% / 89.0% (137 of 154; 83–93%) | 4.3% / 87.0% (20 of 23; 68–95%) |
 
-The thresholds target 90% (`balanced`) and 95% (`strict`) precision on development data. They held on the first
-set but fell short on the sealed one, so treat them as targets, not guarantees.
+The ranges are 95% Wilson intervals. They are wide because the counts are small: 10 of 10 correct is still
+consistent with a true precision of 72%. They also treat issues as independent, although issues from one
+repository resemble each other, so the real uncertainty is larger.
+
+The thresholds target 90% (`balanced`) and 95% (`strict`) precision on development data. The point estimates
+were above target on the first set and below it on the sealed one, so treat them as targets, not guarantees.
 
 **V3 (not shipped).** A RoBERTa-base model trained on 32 more repositories beat v2.0.0 on every classification
 benchmark (development macro-F1 0.746 vs 0.708 over 3 seeds). It failed the pre-registered sealed-set promotion
@@ -131,10 +135,10 @@ Components, safety rules and the release gate are described in [docs/ARCHITECTUR
 * About one prediction in four is wrong on a new repository. That is why `suggest` is the default and
   labelling is opt-in.
 * Label precision varies by repository. On the sealed set, `balanced` labels were 89.0% correct and `strict`
-  labels 87.0% (only 23 labels), below their 90% and 95% targets. Try `suggest` on your repository before
+  labels 87.0% (only 23 labels, 95% interval 68–95%), below their 90% and 95% targets. Try `suggest` on your repository before
   turning on labelling.
 * `question` is the weakest class (F1 0.59 on fresh repositories). In `balanced` mode, 5 of 7 `question` labels
-  were correct. To never apply it, leave `question` out of the label mapping.
+  were correct, too few to give a rate (95% interval 36–92%). To never apply it, leave `question` out of the label mapping.
 * The fresh evaluation is small: 227 issues from 11 repositories. Per-language figures rest on 12–47 issues
   each.
 * Inputs are cut to 256 tokens. Truncated issues were 71.4% accurate, against 79.8% for issues that fit.

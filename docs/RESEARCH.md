@@ -194,6 +194,17 @@ nlohmann/json (C++), hugo (Go), rubocop (Ruby), axios and jest (JavaScript), Ala
 | **maintainer-labelled** | 115 | **79.1%** | **.780** | 35.7% / 95.1% (41) | 8.7% / 100% (10) |
 | all scored | 227 | 74.9% | .721 (95% CI .658–.779; by-repository bootstrap .626–.805) | 32.2% / 94.5% (73) | 6.2% / 100% (14) |
 
+Precision of the applied labels, with 95% Wilson intervals (`evaluate.wilson_interval`):
+
+| subset | balanced | strict |
+|---|---|---|
+| random sample | 47 of 49: 95.9% (86.3–98.9%) | 9 of 9: 100% (70.1–100%) |
+| maintainer-labelled | 39 of 41: 95.1% (83.9–98.7%) | 10 of 10: 100% (72.2–100%) |
+| all scored | 69 of 73: 94.5% (86.7–97.8%) | 14 of 14: 100% (78.5–100%) |
+
+These intervals treat issues as independent. Issues from one repository are not, so the true uncertainty is
+larger. No strict interval excludes the 87.0% later measured on the sealed set (§11).
+
 Baseline on the same 227 issues: TF-IDF + logistic regression (refitted on V2 train, saved C) **.629** macro-F1,
 68.7% accuracy.
 
@@ -222,8 +233,9 @@ the label the project's maintainers applied:
 7 of 10 correct; the two that cleared a labelling threshold were both right, and the three mistakes stayed
 suggestions.
 
-* **Per mode and class (all 227):** balanced applied bug 13 (100% right), feature 53 (96.2%), question 7
-  (71.4%); strict applied 2 / 11 / 1, all right. Labels are applied mostly for features; balanced recall of bug
+* **Per mode and class (all 227):** balanced applied bug 13 (100% right; 95% Wilson interval 77–100%), feature
+  53 (96.2%; 87–99%), question 7 (71.4%; 36–92%); strict applied 2 / 11 / 1, all right, too few per class to
+  say more. Labels are applied mostly for features; balanced recall of bug
   is 15% and of question 10%.
 * **Helpfulness on maintainer-labelled issues:** suggest mode shows a correct top prediction 79.1% of the time;
   balanced applies a correct label to 33.9%, a wrong one to 1.7% (2 issues) and leaves 64.3% alone; strict
@@ -330,10 +342,11 @@ re-fitted after the sealed scores were seen, and no other candidate was tried. B
 failed, no ONNX release was built; the CPU budget was therefore not reached.
 
 **What the sealed set says about v2.0.0 itself.** Its thresholds were chosen on development repositories to give
-90 % and 95 % precision. On the sealed repositories, its balanced labels were 89.0 % correct (137 of 154) and its
-strict labels 87.0 % (20 of 23, fewer than the 30 needed for a firm claim). Both are below target. On the first
-fresh set they were above it (94.5 % and 100 %). The precision targets therefore do not transfer reliably to every
-new repository. This is why `suggest` is the default and labelling is opt-in.
+90 % and 95 % precision. On the sealed repositories, its balanced labels were 89.0 % correct (137 of 154, 95 %
+Wilson interval 83.0–93.0 %) and its strict labels 87.0 % (20 of 23, 67.9–95.5 %, fewer than the 30 needed for a
+firm claim). Both point estimates are below target, although both intervals still include it. On the first fresh
+set they were above it (94.5 % and 100 %). The precision targets therefore cannot be relied on for every new
+repository. This is why `suggest` is the default and labelling is opt-in.
 
 **Code and data.** The V3 tooling embeds the sealed issues, so it is kept in a private research branch. The
 method, rules and results are recorded here. The training supplement is not redistributed.

@@ -15,7 +15,7 @@ from typing import Dict
 import numpy as np
 import pandas as pd
 
-from .evaluate import bootstrap_ci, choose_thresholds, classification_metrics, macro_f1, softmax
+from .evaluate import bootstrap_ci, choose_thresholds, classification_metrics, macro_f1, softmax, wilson_interval
 from .repos import TYPE_CLASSES
 
 DEV_SPLITS = ("val_repo", "dev_unseen")
@@ -133,6 +133,7 @@ def _scores(f: pd.DataFrame) -> dict:
         out[f"{mode}_coverage"] = float(acc.mean()) if len(f) else None
         out[f"{mode}_precision"] = float(np.mean(y[acc] == p[acc])) if acc.any() else None
         out[f"{mode}_n_labelled"] = int(acc.sum())
+        out[f"{mode}_precision_ci"] = [round(x, 3) for x in wilson_interval(int(np.sum(y[acc] == p[acc])), int(acc.sum()))]
     return out
 
 

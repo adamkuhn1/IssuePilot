@@ -99,6 +99,7 @@ def test_custom_label_mapping_and_bots():
     cfg = {**CONFIG, "labels": {"bug": "kind/bug", "feature": "kind/feature", "question": "kind/support"}}
     assert decide(prediction("bug"), config=cfg, repo_labels={"kind/bug"}).add_labels == ["kind/bug"]
     assert decide(prediction("bug"), user_type="Bot").add_labels == []
+    assert triage.skip_reason(payload(user_type="Bot")["issue"], {**CONFIG, "skip_bots": False}) is None
     partial = {**CONFIG, "labels": {"bug": "bug"}}                  # no label configured for question
     assert decide(prediction("question"), config=partial).add_labels == []
 
@@ -161,6 +162,52 @@ def test_rerun_is_idempotent_and_respects_labels_changed_since_the_event():
     gh = FakeGitHub(current=["enhancement"])                        # a maintainer labelled it after the event
     triage.run(payload(), gh, FakeModel, lambda: "b", "strict", log=lambda *_: None)
     assert gh.added == []
+
+
+def no_download():
+    raise AssertionError("the model was downloaded for an issue that needs no prediction")
+
+
+def no_model(bundle):
+    raise AssertionError("the model was loaded for an issue that needs no prediction")
+
+
+@pytest.mark.parametrize("mode", ["suggest", "balanced", "strict"])
+@pytest.mark.parametrize("comment", [False, True])
+@pytest.mark.parametrize("event,current,reason", [
+    (payload(user_type="Bot"), (), "skipped: opened by a bot"),
+    (payload(labels=["Bug"]), ("Bug",), "left unchanged: already labelled"),
+])
+def test_bots_and_labelled_issues_are_skipped_before_the_model_download(event, current, reason, mode, comment):
+    gh, logs = FakeGitHub(current=current), []
+    d = triage.run(event, gh, no_model, no_download, mode, log=logs.append, comment=comment)
+    assert gh.added == [] and d.comment is None and not hasattr(gh, "comments")
+    assert len(d.notes) == 1 and d.notes[0].startswith(reason) and logs == [f"#7: {d.notes[0]}"]
+
+
+def test_label_set_after_the_event_also_prevents_the_download():
+    gh = FakeGitHub(current=["enhancement"])                        # the event still says "no labels"
+    assert triage.run(payload(), gh, no_model, no_download, "strict", log=lambda *_: None).add_labels == []
+
+
+def test_label_added_while_the_model_downloads_is_respected():
+    gh = FakeGitHub()
+
+    def slow_download():
+        gh.current.append({"name": "question"})                    # a maintainer labels it meanwhile
+        return "b"
+    d = triage.run(payload(), gh, FakeModel, slow_download, "strict", log=lambda *_: None, comment=True)
+    assert gh.added == [] and d.comment is None and "left unchanged" in d.notes[-1]
+
+
+def test_unskipped_issues_still_download_exactly_once():
+    calls = []
+    open_to_bots = FakeGitHub(config={**CONFIG, "skip_bots": False})
+    for event, gh in ((payload(), FakeGitHub()), (payload(labels=["area/ui"]), FakeGitHub(current=["area/ui"])),
+                      (payload(user_type="Bot"), open_to_bots)):
+        triage.run(event, gh, FakeModel, lambda: calls.append(1) or "b", "strict", log=lambda *_: None)
+        assert gh.added == [(7, ["bug"])]
+    assert len(calls) == 3
 
 
 def test_applied_is_logged_only_after_the_label_write_succeeds():

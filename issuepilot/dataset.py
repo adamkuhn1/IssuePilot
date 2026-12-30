@@ -3,7 +3,8 @@
 Normal use (V2): `load_dataset(processed_dir)` restores the dataset built in v1 from Google
 Drive (read-only) and adds the V2 `split_v2` column. `build_dataset` is only needed to
 rebuild from raw data; it reproduces the v1 output exactly (same rows, text, splits and
-version hash — checked in tests/test_v1_compat.py on a local re-collection).
+version hash). The test for that (tests/test_v1_compat.py, on synthetic data) was removed together
+with the archived v1 code; both can be read at commit aa4dc49.
 
 Build steps (order matters):
  1. drop bot-authored issues and empty titles
