@@ -1,0 +1,5 @@
+{"uid": "rubocop/rubocop#14794", "label": "question", "attempts": [{"label": "question", "error": null, "cost_usd": 0.0004583, "api_ms": 615, "input_tokens": 2165, "output_tokens": 51, "models": ["claude-haiku-5-5"], "wall_ms": 1734}]}
+{"uid": "rubocop/rubocop#14232", "label": "bug", "attempts": [{"label": "bug", "error": null, "cost_usd": 0.0004058, "api_ms": 643, "input_tokens": 1900, "output_tokens": 52, "models": ["claude-haiku-5-5"], "wall_ms": 1746}]}
+{"uid": "python-poetry/poetry#10309", "label": "bug", "attempts": [{"label": "bug", "error": null, "cost_usd": 0.000555, "api_ms": 649, "input_tokens": 2646, "output_tokens": 52, "models": ["claude-haiku-5-5"], "wall_ms": 1787}]}
+{"uid": "pydantic/pydantic#9557", "label": "feature", "attempts": [{"label": "feature", "error": null, "cost_usd": 0.0004973, "api_ms": 1235, "input_tokens": 2065, "output_tokens": 169, "models": ["claude-haiku-5-5"], "wall_ms": 2342}]}
+{"uid": "pydantic/pydantic#8896", "label": "bug", "attempts": [{"label": "bug", "error": null, "cost_usd": 0.00032567, "api_ms": 597, "input_tokens": 2152, "output_tokens": 52, "models": ["claude-haiku-5-5"], "wall_ms": 1692}]}

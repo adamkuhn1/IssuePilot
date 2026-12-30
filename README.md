@@ -89,6 +89,21 @@ benchmark (development macro-F1 0.746 vs 0.708 over 3 seeds). It failed the pre-
 rule: its macro-F1 gain was not significant (+0.025, 90% CI −0.007 to +0.057), and its `balanced` labels were
 less precise (83.3%). v2.0.0 stays in production. Details: [RESEARCH.md §11](docs/RESEARCH.md#11-v3-a-larger-model-evaluated-and-not-promoted--colab).
 
+**Compared with an LLM.** On the same 227 issues, Claude Opus 5.6 was more accurate than IssuePilot. Claude Haiku
+5.5 also scored higher, but by an amount that could be chance. The prompt and analysis plan were written before the
+first scored call:
+
+| system | macro-F1 (95% interval by repository) | accuracy | difference from IssuePilot | cost per 1,000 issues |
+|---|---|---|---|---|
+| IssuePilot v2.0.0 | 0.721 (0.622–0.807) | 74.9% | | no per-call fee |
+| Claude Haiku 5.5 | 0.762 (0.668–0.836) | 79.3% | +0.040 (−0.021 to +0.121) | $0.48 |
+| Claude Opus 5.6 | 0.806 (0.715–0.879) | 82.8% | +0.085 (+0.021 to +0.168) | $18.41 |
+
+Haiku's answers change between runs: an unscored repeat reached 0.796. On the 73 issues where IssuePilot is
+confident enough to add a label in `balanced` mode, it got 69 right, Haiku 66 and Opus 70. Using IssuePilot there and
+an LLM for the rest was about as accurate as the LLM alone, with 32% fewer calls. IssuePilot needs no API key and
+sends issue text nowhere. Method, caveats and 15 disagreements: [docs/LLM_COMPARISON.md](docs/LLM_COMPARISON.md).
+
 **CPU inference** (one issue per call, single thread, Colab CPU):
 
 | backend | cold start | median latency | peak memory |
@@ -137,6 +152,7 @@ Components, safety rules and the release gate are described in [docs/ARCHITECTUR
 * Label precision varies by repository. On the sealed set, `balanced` labels were 89.0% correct and `strict`
   labels 87.0% (only 23 labels, 95% interval 68–95%), below their 90% and 95% targets. Try `suggest` on your repository before
   turning on labelling.
+* A large LLM is more accurate, if you can send it your issues: Claude Opus 5.6 got 82.8% right against 74.9%.
 * `question` is the weakest class (F1 0.59 on fresh repositories). In `balanced` mode, 5 of 7 `question` labels
   were correct, too few to give a rate (95% interval 36–92%). To never apply it, leave `question` out of the label mapping.
 * The fresh evaluation is small: 227 issues from 11 repositories. Per-language figures rest on 12–47 issues
@@ -153,6 +169,7 @@ Components, safety rules and the release gate are described in [docs/ARCHITECTUR
 |---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | components, decision rules, security model, release gate |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | data, splits, every experiment, calibration, the fresh-repository and sealed evaluations, V3 and why it was not shipped |
+| [docs/LLM_COMPARISON.md](docs/LLM_COMPARISON.md) | IssuePilot and two LLMs on the same 227 issues: accuracy, cost, speed, a hybrid, and 15 disagreements |
 | [docs/LIVE_TEST.md](docs/LIVE_TEST.md) | live GitHub test: scenarios, run links, timings |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | setup, tests, reproducing results, notebooks, publishing a model release |
 | [model-v2.0.0](https://github.com/adamkuhn1/IssuePilot/releases/tag/model-v2.0.0) | the release asset (245 MB, SHA-256 `94214d68…`) and its release report |

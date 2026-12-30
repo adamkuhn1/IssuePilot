@@ -1,0 +1,1565 @@
+{
+ "systems": {
+  "issuepilot": {
+   "n": 227,
+   "correct": 170,
+   "accuracy": 0.748898678414097,
+   "macro_f1": 0.7213949843260189,
+   "per_class": {
+    "bug": {
+     "precision": 0.7238095238095238,
+     "recall": 0.8735632183908046,
+     "f1": 0.7916666666666666,
+     "n": 87
+    },
+    "feature": {
+     "precision": 0.8095238095238095,
+     "recall": 0.7555555555555555,
+     "f1": 0.7816091954022989,
+     "n": 90
+    },
+    "question": {
+     "precision": 0.6842105263157895,
+     "recall": 0.52,
+     "f1": 0.5909090909090909,
+     "n": 50
+    }
+   },
+   "macro_f1_ci": [
+    0.6221,
+    0.8067
+   ],
+   "accuracy_ci": [
+    0.6618,
+    0.8238
+   ],
+   "maintainer_labelled": {
+    "n": 115,
+    "correct": 91,
+    "accuracy": 0.7913043478260869,
+    "macro_f1": 0.7799743303109343,
+    "per_class": {
+     "bug": {
+      "precision": 0.7692307692307693,
+      "recall": 0.8888888888888888,
+      "f1": 0.8247422680412371,
+      "n": 45
+     },
+     "feature": {
+      "precision": 0.825,
+      "recall": 0.7674418604651163,
+      "f1": 0.7951807228915663,
+      "n": 43
+     },
+     "question": {
+      "precision": 0.782608695652174,
+      "recall": 0.6666666666666666,
+      "f1": 0.72,
+      "n": 27
+     }
+    }
+   },
+   "per_repo_correct": {
+    "Alamofire/Alamofire": "8/15",
+    "axios/axios": "16/20",
+    "gohugoio/hugo": "16/21",
+    "jestjs/jest": "15/19",
+    "nlohmann/json": "4/12",
+    "pydantic/pydantic": "19/27",
+    "python-poetry/poetry": "14/20",
+    "rubocop/rubocop": "15/17",
+    "spring-projects/spring-boot": "17/20",
+    "tauri-apps/tauri": "28/30",
+    "tokio-rs/tokio": "18/26"
+   }
+  },
+  "claude-haiku-5-5": {
+   "n": 227,
+   "correct": 180,
+   "accuracy": 0.7929515418502202,
+   "macro_f1": 0.761757828406863,
+   "per_class": {
+    "bug": {
+     "precision": 0.7321428571428571,
+     "recall": 0.9425287356321839,
+     "f1": 0.8241206030150754,
+     "n": 87
+    },
+    "feature": {
+     "precision": 0.8888888888888888,
+     "recall": 0.8,
+     "f1": 0.8421052631578947,
+     "n": 90
+    },
+    "question": {
+     "precision": 0.7647058823529411,
+     "recall": 0.52,
+     "f1": 0.6190476190476191,
+     "n": 50
+    }
+   },
+   "macro_f1_ci": [
+    0.6676,
+    0.8356
+   ],
+   "accuracy_ci": [
+    0.7176,
+    0.8547
+   ],
+   "maintainer_labelled": {
+    "n": 115,
+    "correct": 93,
+    "accuracy": 0.808695652173913,
+    "macro_f1": 0.7925324675324675,
+    "per_class": {
+     "bug": {
+      "precision": 0.7333333333333333,
+      "recall": 0.9777777777777777,
+      "f1": 0.8380952380952381,
+      "n": 45
+     },
+     "feature": {
+      "precision": 0.9411764705882353,
+      "recall": 0.7441860465116279,
+      "f1": 0.8311688311688312,
+      "n": 43
+     },
+     "question": {
+      "precision": 0.8095238095238095,
+      "recall": 0.6296296296296297,
+      "f1": 0.7083333333333334,
+      "n": 27
+     }
+    }
+   },
+   "per_repo_correct": {
+    "Alamofire/Alamofire": "7/15",
+    "axios/axios": "16/20",
+    "gohugoio/hugo": "18/21",
+    "jestjs/jest": "17/19",
+    "nlohmann/json": "8/12",
+    "pydantic/pydantic": "19/27",
+    "python-poetry/poetry": "14/20",
+    "rubocop/rubocop": "13/17",
+    "spring-projects/spring-boot": "18/20",
+    "tauri-apps/tauri": "27/30",
+    "tokio-rs/tokio": "23/26"
+   }
+  },
+  "claude-opus-5-6": {
+   "n": 227,
+   "correct": 188,
+   "accuracy": 0.8281938325991189,
+   "macro_f1": 0.8060633533479975,
+   "per_class": {
+    "bug": {
+     "precision": 0.7843137254901961,
+     "recall": 0.9195402298850575,
+     "f1": 0.8465608465608465,
+     "n": 87
+    },
+    "feature": {
+     "precision": 0.8953488372093024,
+     "recall": 0.8555555555555555,
+     "f1": 0.875,
+     "n": 90
+    },
+    "question": {
+     "precision": 0.7948717948717948,
+     "recall": 0.62,
+     "f1": 0.6966292134831461,
+     "n": 50
+    }
+   },
+   "macro_f1_ci": [
+    0.715,
+    0.8793
+   ],
+   "accuracy_ci": [
+    0.7577,
+    0.8884
+   ],
+   "maintainer_labelled": {
+    "n": 115,
+    "correct": 97,
+    "accuracy": 0.8434782608695652,
+    "macro_f1": 0.8377259539917042,
+    "per_class": {
+     "bug": {
+      "precision": 0.8076923076923077,
+      "recall": 0.9333333333333333,
+      "f1": 0.865979381443299,
+      "n": 45
+     },
+     "feature": {
+      "precision": 0.8947368421052632,
+      "recall": 0.7906976744186046,
+      "f1": 0.8395061728395061,
+      "n": 43
+     },
+     "question": {
+      "precision": 0.84,
+      "recall": 0.7777777777777778,
+      "f1": 0.8076923076923077,
+      "n": 27
+     }
+    }
+   },
+   "per_repo_correct": {
+    "Alamofire/Alamofire": "9/15",
+    "axios/axios": "18/20",
+    "gohugoio/hugo": "19/21",
+    "jestjs/jest": "18/19",
+    "nlohmann/json": "10/12",
+    "pydantic/pydantic": "18/27",
+    "python-poetry/poetry": "14/20",
+    "rubocop/rubocop": "14/17",
+    "spring-projects/spring-boot": "17/20",
+    "tauri-apps/tauri": "28/30",
+    "tokio-rs/tokio": "23/26"
+   }
+  },
+  "hybrid-balanced+claude-haiku-5-5": {
+   "n": 227,
+   "correct": 183,
+   "accuracy": 0.8061674008810573,
+   "macro_f1": 0.7750355956336022,
+   "per_class": {
+    "bug": {
+     "precision": 0.7522935779816514,
+     "recall": 0.9425287356321839,
+     "f1": 0.8367346938775511,
+     "n": 87
+    },
+    "feature": {
+     "precision": 0.9024390243902439,
+     "recall": 0.8222222222222222,
+     "f1": 0.8604651162790697,
+     "n": 90
+    },
+    "question": {
+     "precision": 0.75,
+     "recall": 0.54,
+     "f1": 0.627906976744186,
+     "n": 50
+    }
+   },
+   "macro_f1_ci": [
+    0.6901,
+    0.8424
+   ],
+   "accuracy_ci": [
+    0.7351,
+    0.865
+   ],
+   "maintainer_labelled": {
+    "n": 115,
+    "correct": 94,
+    "accuracy": 0.8173913043478261,
+    "macro_f1": 0.802753036437247,
+    "per_class": {
+     "bug": {
+      "precision": 0.7457627118644068,
+      "recall": 0.9777777777777777,
+      "f1": 0.8461538461538461,
+      "n": 45
+     },
+     "feature": {
+      "precision": 0.9696969696969697,
+      "recall": 0.7441860465116279,
+      "f1": 0.8421052631578947,
+      "n": 43
+     },
+     "question": {
+      "precision": 0.782608695652174,
+      "recall": 0.6666666666666666,
+      "f1": 0.72,
+      "n": 27
+     }
+    }
+   },
+   "per_repo_correct": {
+    "Alamofire/Alamofire": "8/15",
+    "axios/axios": "16/20",
+    "gohugoio/hugo": "19/21",
+    "jestjs/jest": "17/19",
+    "nlohmann/json": "8/12",
+    "pydantic/pydantic": "19/27",
+    "python-poetry/poetry": "14/20",
+    "rubocop/rubocop": "14/17",
+    "spring-projects/spring-boot": "18/20",
+    "tauri-apps/tauri": "27/30",
+    "tokio-rs/tokio": "23/26"
+   }
+  },
+  "hybrid-strict+claude-haiku-5-5": {
+   "n": 227,
+   "correct": 180,
+   "accuracy": 0.7929515418502202,
+   "macro_f1": 0.761757828406863,
+   "per_class": {
+    "bug": {
+     "precision": 0.7321428571428571,
+     "recall": 0.9425287356321839,
+     "f1": 0.8241206030150754,
+     "n": 87
+    },
+    "feature": {
+     "precision": 0.8888888888888888,
+     "recall": 0.8,
+     "f1": 0.8421052631578947,
+     "n": 90
+    },
+    "question": {
+     "precision": 0.7647058823529411,
+     "recall": 0.52,
+     "f1": 0.6190476190476191,
+     "n": 50
+    }
+   },
+   "macro_f1_ci": [
+    0.6676,
+    0.8356
+   ],
+   "accuracy_ci": [
+    0.7176,
+    0.8547
+   ],
+   "maintainer_labelled": {
+    "n": 115,
+    "correct": 93,
+    "accuracy": 0.808695652173913,
+    "macro_f1": 0.7925324675324675,
+    "per_class": {
+     "bug": {
+      "precision": 0.7333333333333333,
+      "recall": 0.9777777777777777,
+      "f1": 0.8380952380952381,
+      "n": 45
+     },
+     "feature": {
+      "precision": 0.9411764705882353,
+      "recall": 0.7441860465116279,
+      "f1": 0.8311688311688312,
+      "n": 43
+     },
+     "question": {
+      "precision": 0.8095238095238095,
+      "recall": 0.6296296296296297,
+      "f1": 0.7083333333333334,
+      "n": 27
+     }
+    }
+   },
+   "per_repo_correct": {
+    "Alamofire/Alamofire": "7/15",
+    "axios/axios": "16/20",
+    "gohugoio/hugo": "18/21",
+    "jestjs/jest": "17/19",
+    "nlohmann/json": "8/12",
+    "pydantic/pydantic": "19/27",
+    "python-poetry/poetry": "14/20",
+    "rubocop/rubocop": "13/17",
+    "spring-projects/spring-boot": "18/20",
+    "tauri-apps/tauri": "27/30",
+    "tokio-rs/tokio": "23/26"
+   }
+  },
+  "hybrid-balanced+claude-opus-5-6": {
+   "n": 227,
+   "correct": 187,
+   "accuracy": 0.8237885462555066,
+   "macro_f1": 0.8003179798924481,
+   "per_class": {
+    "bug": {
+     "precision": 0.7920792079207921,
+     "recall": 0.9195402298850575,
+     "f1": 0.851063829787234,
+     "n": 87
+    },
+    "feature": {
+     "precision": 0.8941176470588236,
+     "recall": 0.8444444444444444,
+     "f1": 0.8685714285714285,
+     "n": 90
+    },
+    "question": {
+     "precision": 0.7560975609756098,
+     "recall": 0.62,
+     "f1": 0.6813186813186813,
+     "n": 50
+    }
+   },
+   "macro_f1_ci": [
+    0.7125,
+    0.8695
+   ],
+   "accuracy_ci": [
+    0.7555,
+    0.8814
+   ],
+   "maintainer_labelled": {
+    "n": 115,
+    "correct": 96,
+    "accuracy": 0.8347826086956521,
+    "macro_f1": 0.8278107372106595,
+    "per_class": {
+     "bug": {
+      "precision": 0.8076923076923077,
+      "recall": 0.9333333333333333,
+      "f1": 0.865979381443299,
+      "n": 45
+     },
+     "feature": {
+      "precision": 0.8918918918918919,
+      "recall": 0.7674418604651163,
+      "f1": 0.825,
+      "n": 43
+     },
+     "question": {
+      "precision": 0.8076923076923077,
+      "recall": 0.7777777777777778,
+      "f1": 0.7924528301886793,
+      "n": 27
+     }
+    }
+   },
+   "per_repo_correct": {
+    "Alamofire/Alamofire": "9/15",
+    "axios/axios": "18/20",
+    "gohugoio/hugo": "19/21",
+    "jestjs/jest": "18/19",
+    "nlohmann/json": "10/12",
+    "pydantic/pydantic": "18/27",
+    "python-poetry/poetry": "14/20",
+    "rubocop/rubocop": "14/17",
+    "spring-projects/spring-boot": "17/20",
+    "tauri-apps/tauri": "27/30",
+    "tokio-rs/tokio": "23/26"
+   }
+  },
+  "hybrid-strict+claude-opus-5-6": {
+   "n": 227,
+   "correct": 188,
+   "accuracy": 0.8281938325991189,
+   "macro_f1": 0.8060633533479975,
+   "per_class": {
+    "bug": {
+     "precision": 0.7843137254901961,
+     "recall": 0.9195402298850575,
+     "f1": 0.8465608465608465,
+     "n": 87
+    },
+    "feature": {
+     "precision": 0.8953488372093024,
+     "recall": 0.8555555555555555,
+     "f1": 0.875,
+     "n": 90
+    },
+    "question": {
+     "precision": 0.7948717948717948,
+     "recall": 0.62,
+     "f1": 0.6966292134831461,
+     "n": 50
+    }
+   },
+   "macro_f1_ci": [
+    0.715,
+    0.8793
+   ],
+   "accuracy_ci": [
+    0.7577,
+    0.8884
+   ],
+   "maintainer_labelled": {
+    "n": 115,
+    "correct": 97,
+    "accuracy": 0.8434782608695652,
+    "macro_f1": 0.8377259539917042,
+    "per_class": {
+     "bug": {
+      "precision": 0.8076923076923077,
+      "recall": 0.9333333333333333,
+      "f1": 0.865979381443299,
+      "n": 45
+     },
+     "feature": {
+      "precision": 0.8947368421052632,
+      "recall": 0.7906976744186046,
+      "f1": 0.8395061728395061,
+      "n": 43
+     },
+     "question": {
+      "precision": 0.84,
+      "recall": 0.7777777777777778,
+      "f1": 0.8076923076923077,
+      "n": 27
+     }
+    }
+   },
+   "per_repo_correct": {
+    "Alamofire/Alamofire": "9/15",
+    "axios/axios": "18/20",
+    "gohugoio/hugo": "19/21",
+    "jestjs/jest": "18/19",
+    "nlohmann/json": "10/12",
+    "pydantic/pydantic": "18/27",
+    "python-poetry/poetry": "14/20",
+    "rubocop/rubocop": "14/17",
+    "spring-projects/spring-boot": "17/20",
+    "tauri-apps/tauri": "28/30",
+    "tokio-rs/tokio": "23/26"
+   }
+  }
+ },
+ "vs_issuepilot": {
+  "claude-haiku-5-5": {
+   "all": {
+    "macro_f1_difference": 0.0404,
+    "macro_f1_ci": [
+     -0.0212,
+     0.1209
+    ],
+    "accuracy_difference": 0.0441,
+    "accuracy_ci": [
+     -0.0124,
+     0.1101
+    ],
+    "mcnemar": {
+     "only_first_right": 23,
+     "only_second_right": 13,
+     "p": 0.13249816396273675,
+     "p_holm": 0.13249816396273675
+    }
+   },
+   "maintainer_labelled": {
+    "macro_f1_difference": 0.0126,
+    "macro_f1_ci": [
+     -0.057,
+     0.1265
+    ],
+    "accuracy_difference": 0.0174,
+    "accuracy_ci": [
+     -0.0424,
+     0.0962
+    ],
+    "mcnemar": {
+     "only_first_right": 8,
+     "only_second_right": 6,
+     "p": 0.79052734375
+    }
+   }
+  },
+  "claude-opus-5-6": {
+   "all": {
+    "macro_f1_difference": 0.0847,
+    "macro_f1_ci": [
+     0.0205,
+     0.1681
+    ],
+    "accuracy_difference": 0.0793,
+    "accuracy_ci": [
+     0.0167,
+     0.1582
+    ],
+    "mcnemar": {
+     "only_first_right": 26,
+     "only_second_right": 8,
+     "p": 0.0029350556433200836,
+     "p_holm": 0.005870111286640167
+    }
+   },
+   "maintainer_labelled": {
+    "macro_f1_difference": 0.0578,
+    "macro_f1_ci": [
+     -0.0149,
+     0.1534
+    ],
+    "accuracy_difference": 0.0522,
+    "accuracy_ci": [
+     -0.0094,
+     0.1204
+    ],
+    "mcnemar": {
+     "only_first_right": 9,
+     "only_second_right": 3,
+     "p": 0.14599609375
+    }
+   }
+  },
+  "hybrid-balanced+claude-haiku-5-5": {
+   "all": {
+    "macro_f1_difference": 0.0536,
+    "macro_f1_ci": [
+     -0.0049,
+     0.131
+    ],
+    "accuracy_difference": 0.0573,
+    "accuracy_ci": [
+     0.0043,
+     0.1212
+    ],
+    "mcnemar": {
+     "only_first_right": 22,
+     "only_second_right": 9,
+     "p": 0.029449373483657837
+    }
+   },
+   "maintainer_labelled": {
+    "macro_f1_difference": 0.0228,
+    "macro_f1_ci": [
+     -0.0477,
+     0.1299
+    ],
+    "accuracy_difference": 0.0261,
+    "accuracy_ci": [
+     -0.037,
+     0.1031
+    ],
+    "mcnemar": {
+     "only_first_right": 7,
+     "only_second_right": 4,
+     "p": 0.548828125
+    }
+   }
+  },
+  "hybrid-strict+claude-haiku-5-5": {
+   "all": {
+    "macro_f1_difference": 0.0404,
+    "macro_f1_ci": [
+     -0.0212,
+     0.1209
+    ],
+    "accuracy_difference": 0.0441,
+    "accuracy_ci": [
+     -0.0124,
+     0.1101
+    ],
+    "mcnemar": {
+     "only_first_right": 23,
+     "only_second_right": 13,
+     "p": 0.13249816396273675
+    }
+   },
+   "maintainer_labelled": {
+    "macro_f1_difference": 0.0126,
+    "macro_f1_ci": [
+     -0.057,
+     0.1265
+    ],
+    "accuracy_difference": 0.0174,
+    "accuracy_ci": [
+     -0.0424,
+     0.0962
+    ],
+    "mcnemar": {
+     "only_first_right": 8,
+     "only_second_right": 6,
+     "p": 0.79052734375
+    }
+   }
+  },
+  "hybrid-balanced+claude-opus-5-6": {
+   "all": {
+    "macro_f1_difference": 0.0789,
+    "macro_f1_ci": [
+     0.0109,
+     0.1655
+    ],
+    "accuracy_difference": 0.0749,
+    "accuracy_ci": [
+     0.0089,
+     0.1562
+    ],
+    "mcnemar": {
+     "only_first_right": 24,
+     "only_second_right": 7,
+     "p": 0.003326892852783203
+    }
+   },
+   "maintainer_labelled": {
+    "macro_f1_difference": 0.0478,
+    "macro_f1_ci": [
+     -0.0237,
+     0.1405
+    ],
+    "accuracy_difference": 0.0435,
+    "accuracy_ci": [
+     -0.0192,
+     0.1111
+    ],
+    "mcnemar": {
+     "only_first_right": 8,
+     "only_second_right": 3,
+     "p": 0.2265625
+    }
+   }
+  },
+  "hybrid-strict+claude-opus-5-6": {
+   "all": {
+    "macro_f1_difference": 0.0847,
+    "macro_f1_ci": [
+     0.0205,
+     0.1681
+    ],
+    "accuracy_difference": 0.0793,
+    "accuracy_ci": [
+     0.0167,
+     0.1582
+    ],
+    "mcnemar": {
+     "only_first_right": 26,
+     "only_second_right": 8,
+     "p": 0.0029350556433200836
+    }
+   },
+   "maintainer_labelled": {
+    "macro_f1_difference": 0.0578,
+    "macro_f1_ci": [
+     -0.0149,
+     0.1534
+    ],
+    "accuracy_difference": 0.0522,
+    "accuracy_ci": [
+     -0.0094,
+     0.1204
+    ],
+    "mcnemar": {
+     "only_first_right": 9,
+     "only_second_right": 3,
+     "p": 0.14599609375
+    }
+   }
+  }
+ },
+ "hybrid_vs_llm_alone": {
+  "hybrid-balanced+claude-haiku-5-5": {
+   "all": {
+    "macro_f1_difference": 0.0133,
+    "macro_f1_ci": [
+     0.0,
+     0.0326
+    ],
+    "accuracy_difference": 0.0132,
+    "accuracy_ci": [
+     0.0,
+     0.029
+    ],
+    "mcnemar": {
+     "only_first_right": 4,
+     "only_second_right": 1,
+     "p": 0.375
+    }
+   },
+   "maintainer_labelled": {
+    "macro_f1_difference": 0.0102,
+    "macro_f1_ci": [
+     -0.0248,
+     0.0449
+    ],
+    "accuracy_difference": 0.0087,
+    "accuracy_ci": [
+     -0.022,
+     0.036
+    ],
+    "mcnemar": {
+     "only_first_right": 2,
+     "only_second_right": 1,
+     "p": 1.0
+    }
+   }
+  },
+  "hybrid-strict+claude-haiku-5-5": {
+   "all": {
+    "macro_f1_difference": 0.0,
+    "macro_f1_ci": [
+     0.0,
+     0.0
+    ],
+    "accuracy_difference": 0.0,
+    "accuracy_ci": [
+     0.0,
+     0.0
+    ],
+    "mcnemar": {
+     "only_first_right": 0,
+     "only_second_right": 0,
+     "p": 1.0
+    }
+   },
+   "maintainer_labelled": {
+    "macro_f1_difference": 0.0,
+    "macro_f1_ci": [
+     0.0,
+     0.0
+    ],
+    "accuracy_difference": 0.0,
+    "accuracy_ci": [
+     0.0,
+     0.0
+    ],
+    "mcnemar": {
+     "only_first_right": 0,
+     "only_second_right": 0,
+     "p": 1.0
+    }
+   }
+  },
+  "hybrid-balanced+claude-opus-5-6": {
+   "all": {
+    "macro_f1_difference": -0.0057,
+    "macro_f1_ci": [
+     -0.0155,
+     0.0
+    ],
+    "accuracy_difference": -0.0044,
+    "accuracy_ci": [
+     -0.0126,
+     0.0
+    ],
+    "mcnemar": {
+     "only_first_right": 1,
+     "only_second_right": 2,
+     "p": 1.0
+    }
+   },
+   "maintainer_labelled": {
+    "macro_f1_difference": -0.0099,
+    "macro_f1_ci": [
+     -0.0363,
+     0.0
+    ],
+    "accuracy_difference": -0.0087,
+    "accuracy_ci": [
+     -0.0312,
+     0.0
+    ],
+    "mcnemar": {
+     "only_first_right": 0,
+     "only_second_right": 1,
+     "p": 1.0
+    }
+   }
+  },
+  "hybrid-strict+claude-opus-5-6": {
+   "all": {
+    "macro_f1_difference": 0.0,
+    "macro_f1_ci": [
+     0.0,
+     0.0
+    ],
+    "accuracy_difference": 0.0,
+    "accuracy_ci": [
+     0.0,
+     0.0
+    ],
+    "mcnemar": {
+     "only_first_right": 0,
+     "only_second_right": 0,
+     "p": 1.0
+    }
+   },
+   "maintainer_labelled": {
+    "macro_f1_difference": 0.0,
+    "macro_f1_ci": [
+     0.0,
+     0.0
+    ],
+    "accuracy_difference": 0.0,
+    "accuracy_ci": [
+     0.0,
+     0.0
+    ],
+    "mcnemar": {
+     "only_first_right": 0,
+     "only_second_right": 0,
+     "p": 1.0
+    }
+   }
+  }
+ },
+ "usage": {
+  "claude-haiku-5-5": {
+   "cost_usd": 0.1088,
+   "cost_per_1000_usd": 0.479,
+   "cost_per_1000_list_price_usd": 0.329,
+   "mean_input_tokens": 2828,
+   "mean_output_tokens": 91,
+   "api_seconds_median_p95": [
+    0.52,
+    1.48
+   ],
+   "wall_seconds_median_p95": [
+    1.7,
+    2.72
+   ],
+   "calls": 227,
+   "failed_first_attempts": 0,
+   "issues_without_label": 0,
+   "models_used": [
+    "claude-haiku-5-5"
+   ]
+  },
+  "claude-opus-5-6": {
+   "cost_usd": 4.178,
+   "cost_per_1000_usd": 18.405,
+   "cost_per_1000_list_price_usd": 12.456,
+   "mean_input_tokens": 2803,
+   "mean_output_tokens": 62,
+   "api_seconds_median_p95": [
+    1.01,
+    5.54
+   ],
+   "wall_seconds_median_p95": [
+    2.21,
+    6.58
+   ],
+   "calls": 227,
+   "failed_first_attempts": 0,
+   "issues_without_label": 0,
+   "models_used": [
+    "claude-opus-5-6"
+   ]
+  }
+ },
+ "issuepilot_ms_median_p95": [
+  53.9,
+  109.1
+ ],
+ "where_issuepilot_is_confident": {
+  "balanced": {
+   "labels": {
+    "issuepilot": {
+     "correct": 69,
+     "n": 73,
+     "accuracy": 0.9452,
+     "wilson": [
+      0.8674,
+      0.9785
+     ]
+    },
+    "claude-haiku-5-5": {
+     "correct": 66,
+     "n": 73,
+     "accuracy": 0.9041,
+     "wilson": [
+      0.815,
+      0.9528
+     ]
+    },
+    "claude-opus-5-6": {
+     "correct": 70,
+     "n": 73,
+     "accuracy": 0.9589,
+     "wilson": [
+      0.886,
+      0.9859
+     ]
+    }
+   },
+   "abstains": {
+    "issuepilot": {
+     "correct": 101,
+     "n": 154,
+     "accuracy": 0.6558,
+     "wilson": [
+      0.5778,
+      0.7263
+     ]
+    },
+    "claude-haiku-5-5": {
+     "correct": 114,
+     "n": 154,
+     "accuracy": 0.7403,
+     "wilson": [
+      0.6658,
+      0.8031
+     ]
+    },
+    "claude-opus-5-6": {
+     "correct": 118,
+     "n": 154,
+     "accuracy": 0.7662,
+     "wilson": [
+      0.6934,
+      0.8261
+     ]
+    }
+   }
+  },
+  "strict": {
+   "labels": {
+    "issuepilot": {
+     "correct": 14,
+     "n": 14,
+     "accuracy": 1.0,
+     "wilson": [
+      0.7847,
+      1.0
+     ]
+    },
+    "claude-haiku-5-5": {
+     "correct": 14,
+     "n": 14,
+     "accuracy": 1.0,
+     "wilson": [
+      0.7847,
+      1.0
+     ]
+    },
+    "claude-opus-5-6": {
+     "correct": 14,
+     "n": 14,
+     "accuracy": 1.0,
+     "wilson": [
+      0.7847,
+      1.0
+     ]
+    }
+   },
+   "abstains": {
+    "issuepilot": {
+     "correct": 156,
+     "n": 213,
+     "accuracy": 0.7324,
+     "wilson": [
+      0.6692,
+      0.7873
+     ]
+    },
+    "claude-haiku-5-5": {
+     "correct": 166,
+     "n": 213,
+     "accuracy": 0.7793,
+     "wilson": [
+      0.719,
+      0.8298
+     ]
+    },
+    "claude-opus-5-6": {
+     "correct": 174,
+     "n": 213,
+     "accuracy": 0.8169,
+     "wilson": [
+      0.7595,
+      0.8631
+     ]
+    }
+   }
+  }
+ },
+ "by_who_applied_the_label": {
+  "maintainer": {
+   "issuepilot": {
+    "correct": 91,
+    "n": 115,
+    "accuracy": 0.7913,
+    "wilson": [
+     0.7082,
+     0.8556
+    ]
+   },
+   "claude-haiku-5-5": {
+    "correct": 93,
+    "n": 115,
+    "accuracy": 0.8087,
+    "wilson": [
+     0.7273,
+     0.8701
+    ]
+   },
+   "claude-opus-5-6": {
+    "correct": 97,
+    "n": 115,
+    "accuracy": 0.8435,
+    "wilson": [
+     0.7661,
+     0.8986
+    ]
+   },
+   "claude-haiku-5-5@cleaned": {
+    "correct": 91,
+    "n": 115,
+    "accuracy": 0.7913,
+    "wilson": [
+     0.7082,
+     0.8556
+    ]
+   },
+   "claude-haiku-5-5@issuepilot-view": {
+    "correct": 90,
+    "n": 115,
+    "accuracy": 0.7826,
+    "wilson": [
+     0.6988,
+     0.8482
+    ]
+   }
+  },
+  "template_or_author": {
+   "issuepilot": {
+    "correct": 79,
+    "n": 112,
+    "accuracy": 0.7054,
+    "wilson": [
+     0.6153,
+     0.7818
+    ]
+   },
+   "claude-haiku-5-5": {
+    "correct": 87,
+    "n": 112,
+    "accuracy": 0.7768,
+    "wilson": [
+     0.6912,
+     0.844
+    ]
+   },
+   "claude-opus-5-6": {
+    "correct": 91,
+    "n": 112,
+    "accuracy": 0.8125,
+    "wilson": [
+     0.7303,
+     0.874
+    ]
+   },
+   "claude-haiku-5-5@cleaned": {
+    "correct": 86,
+    "n": 112,
+    "accuracy": 0.7679,
+    "wilson": [
+     0.6816,
+     0.8364
+    ]
+   },
+   "claude-haiku-5-5@issuepilot-view": {
+    "correct": 90,
+    "n": 112,
+    "accuracy": 0.8036,
+    "wilson": [
+     0.7205,
+     0.8666
+    ]
+   }
+  }
+ },
+ "exploratory_inputs": {
+  "claude-haiku-5-5@cleaned": {
+   "n": 227,
+   "correct": 177,
+   "accuracy": 0.7797356828193832,
+   "macro_f1": 0.7503596413439748,
+   "per_class": {
+    "bug": {
+     "precision": 0.7142857142857143,
+     "recall": 0.9195402298850575,
+     "f1": 0.8040201005025126,
+     "n": 87
+    },
+    "feature": {
+     "precision": 0.8875,
+     "recall": 0.7888888888888889,
+     "f1": 0.8352941176470589,
+     "n": 90
+    },
+    "question": {
+     "precision": 0.7428571428571429,
+     "recall": 0.52,
+     "f1": 0.611764705882353,
+     "n": 50
+    }
+   },
+   "macro_f1_ci": [
+    0.6377,
+    0.8416
+   ],
+   "accuracy_ci": [
+    0.6912,
+    0.8571
+   ],
+   "maintainer_labelled": {
+    "n": 115,
+    "correct": 91,
+    "accuracy": 0.7913043478260869,
+    "macro_f1": 0.7788461538461539,
+    "per_class": {
+     "bug": {
+      "precision": 0.711864406779661,
+      "recall": 0.9333333333333333,
+      "f1": 0.8076923076923077,
+      "n": 45
+     },
+     "feature": {
+      "precision": 0.9142857142857143,
+      "recall": 0.7441860465116279,
+      "f1": 0.8205128205128205,
+      "n": 43
+     },
+     "question": {
+      "precision": 0.8095238095238095,
+      "recall": 0.6296296296296297,
+      "f1": 0.7083333333333334,
+      "n": 27
+     }
+    }
+   },
+   "per_repo_correct": {
+    "Alamofire/Alamofire": "7/15",
+    "axios/axios": "15/20",
+    "gohugoio/hugo": "17/21",
+    "jestjs/jest": "16/19",
+    "nlohmann/json": "8/12",
+    "pydantic/pydantic": "18/27",
+    "python-poetry/poetry": "13/20",
+    "rubocop/rubocop": "12/17",
+    "spring-projects/spring-boot": "19/20",
+    "tauri-apps/tauri": "28/30",
+    "tokio-rs/tokio": "24/26"
+   },
+   "vs_issuepilot": {
+    "macro_f1_difference": 0.029,
+    "macro_f1_ci": [
+     -0.0455,
+     0.12
+    ],
+    "accuracy_difference": 0.0308,
+    "accuracy_ci": [
+     -0.0366,
+     0.1075
+    ],
+    "mcnemar": {
+     "only_first_right": 23,
+     "only_second_right": 16,
+     "p": 0.3367836351899315
+    }
+   },
+   "vs_raw_text": {
+    "macro_f1_difference": -0.0114,
+    "macro_f1_ci": [
+     -0.0404,
+     0.0158
+    ],
+    "accuracy_difference": -0.0132,
+    "accuracy_ci": [
+     -0.038,
+     0.0123
+    ],
+    "mcnemar": {
+     "only_first_right": 9,
+     "only_second_right": 12,
+     "p": 0.6636238098144531
+    }
+   }
+  },
+  "claude-haiku-5-5@issuepilot-view": {
+   "n": 227,
+   "correct": 180,
+   "accuracy": 0.7929515418502202,
+   "macro_f1": 0.766518101493471,
+   "per_class": {
+    "bug": {
+     "precision": 0.7247706422018348,
+     "recall": 0.9080459770114943,
+     "f1": 0.8061224489795918,
+     "n": 87
+    },
+    "feature": {
+     "precision": 0.8809523809523809,
+     "recall": 0.8222222222222222,
+     "f1": 0.8505747126436781,
+     "n": 90
+    },
+    "question": {
+     "precision": 0.7941176470588235,
+     "recall": 0.54,
+     "f1": 0.6428571428571429,
+     "n": 50
+    }
+   },
+   "macro_f1_ci": [
+    0.6738,
+    0.8481
+   ],
+   "accuracy_ci": [
+    0.71,
+    0.867
+   ],
+   "maintainer_labelled": {
+    "n": 115,
+    "correct": 90,
+    "accuracy": 0.782608695652174,
+    "macro_f1": 0.7741775985413866,
+    "per_class": {
+     "bug": {
+      "precision": 0.7017543859649122,
+      "recall": 0.8888888888888888,
+      "f1": 0.7843137254901961,
+      "n": 45
+     },
+     "feature": {
+      "precision": 0.868421052631579,
+      "recall": 0.7674418604651163,
+      "f1": 0.8148148148148148,
+      "n": 43
+     },
+     "question": {
+      "precision": 0.85,
+      "recall": 0.6296296296296297,
+      "f1": 0.723404255319149,
+      "n": 27
+     }
+    }
+   },
+   "per_repo_correct": {
+    "Alamofire/Alamofire": "7/15",
+    "axios/axios": "13/20",
+    "gohugoio/hugo": "16/21",
+    "jestjs/jest": "17/19",
+    "nlohmann/json": "11/12",
+    "pydantic/pydantic": "17/27",
+    "python-poetry/poetry": "16/20",
+    "rubocop/rubocop": "14/17",
+    "spring-projects/spring-boot": "19/20",
+    "tauri-apps/tauri": "27/30",
+    "tokio-rs/tokio": "23/26"
+   },
+   "vs_issuepilot": {
+    "macro_f1_difference": 0.0451,
+    "macro_f1_ci": [
+     -0.0359,
+     0.1541
+    ],
+    "accuracy_difference": 0.0441,
+    "accuracy_ci": [
+     -0.0331,
+     0.1436
+    ],
+    "mcnemar": {
+     "only_first_right": 24,
+     "only_second_right": 14,
+     "p": 0.14330665429588407
+    }
+   },
+   "vs_raw_text": {
+    "macro_f1_difference": 0.0048,
+    "macro_f1_ci": [
+     -0.0399,
+     0.0626
+    ],
+    "accuracy_difference": 0.0,
+    "accuracy_ci": [
+     -0.0458,
+     0.0542
+    ],
+    "mcnemar": {
+     "only_first_right": 10,
+     "only_second_right": 10,
+     "p": 1.0
+    }
+   }
+  }
+ },
+ "training_exposure": {
+  "claude-haiku-5-5": {
+   "created_before_cutoff": {
+    "issuepilot": {
+     "correct": 128,
+     "n": 173,
+     "accuracy": 0.7399,
+     "wilson": [
+      0.6698,
+      0.7995
+     ]
+    },
+    "claude-haiku-5-5": {
+     "correct": 131,
+     "n": 173,
+     "accuracy": 0.7572,
+     "wilson": [
+      0.6882,
+      0.8151
+     ]
+    }
+   },
+   "created_after_cutoff": {
+    "issuepilot": {
+     "correct": 42,
+     "n": 54,
+     "accuracy": 0.7778,
+     "wilson": [
+      0.6506,
+      0.868
+     ]
+    },
+    "claude-haiku-5-5": {
+     "correct": 49,
+     "n": 54,
+     "accuracy": 0.9074,
+     "wilson": [
+      0.8009,
+      0.9598
+     ]
+    }
+   }
+  },
+  "claude-opus-5-6": {
+   "created_before_cutoff": {
+    "issuepilot": {
+     "correct": 154,
+     "n": 210,
+     "accuracy": 0.7333,
+     "wilson": [
+      0.6697,
+      0.7886
+     ]
+    },
+    "claude-opus-5-6": {
+     "correct": 171,
+     "n": 210,
+     "accuracy": 0.8143,
+     "wilson": [
+      0.7562,
+      0.8611
+     ]
+    }
+   },
+   "created_after_cutoff": {
+    "issuepilot": {
+     "correct": 16,
+     "n": 17,
+     "accuracy": 0.9412,
+     "wilson": [
+      0.7302,
+      0.9895
+     ]
+    },
+    "claude-opus-5-6": {
+     "correct": 17,
+     "n": 17,
+     "accuracy": 1.0,
+     "wilson": [
+      0.8157,
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "all_three_agree": {
+  "with_the_label": 156,
+  "against_the_label": 25
+ },
+ "all_three_wrong": 28,
+ "second_run": {
+  "claude-haiku-5-5": {
+   "n": 227,
+   "correct": 187,
+   "accuracy": 0.8237885462555066,
+   "macro_f1": 0.7958148528321339,
+   "per_class": {
+    "bug": {
+     "precision": 0.7735849056603774,
+     "recall": 0.9425287356321839,
+     "f1": 0.8497409326424871,
+     "n": 87
+    },
+    "feature": {
+     "precision": 0.9156626506024096,
+     "recall": 0.8444444444444444,
+     "f1": 0.8786127167630058,
+     "n": 90
+    },
+    "question": {
+     "precision": 0.7631578947368421,
+     "recall": 0.58,
+     "f1": 0.6590909090909091,
+     "n": 50
+    }
+   },
+   "macro_f1_ci": [
+    0.7285,
+    0.8554
+   ],
+   "accuracy_ci": [
+    0.7621,
+    0.8782
+   ],
+   "maintainer_labelled": {
+    "n": 115,
+    "correct": 96,
+    "accuracy": 0.8347826086956521,
+    "macro_f1": 0.8213023606066899,
+    "per_class": {
+     "bug": {
+      "precision": 0.7543859649122807,
+      "recall": 0.9555555555555556,
+      "f1": 0.8431372549019608,
+      "n": 45
+     },
+     "feature": {
+      "precision": 0.9722222222222222,
+      "recall": 0.813953488372093,
+      "f1": 0.8860759493670886,
+      "n": 43
+     },
+     "question": {
+      "precision": 0.8181818181818182,
+      "recall": 0.6666666666666666,
+      "f1": 0.7346938775510204,
+      "n": 27
+     }
+    }
+   },
+   "per_repo_correct": {
+    "Alamofire/Alamofire": "9/15",
+    "axios/axios": "15/20",
+    "gohugoio/hugo": "19/21",
+    "jestjs/jest": "17/19",
+    "nlohmann/json": "10/12",
+    "pydantic/pydantic": "19/27",
+    "python-poetry/poetry": "15/20",
+    "rubocop/rubocop": "14/17",
+    "spring-projects/spring-boot": "19/20",
+    "tauri-apps/tauri": "27/30",
+    "tokio-rs/tokio": "23/26"
+   },
+   "same_answer_as_run_1": 214,
+   "vs_issuepilot": {
+    "macro_f1_difference": 0.0744,
+    "macro_f1_ci": [
+     0.0089,
+     0.1628
+    ],
+    "accuracy_difference": 0.0749,
+    "accuracy_ci": [
+     0.0125,
+     0.1546
+    ],
+    "mcnemar": {
+     "only_first_right": 30,
+     "only_second_right": 13,
+     "p": 0.0137181850586785
+    }
+   },
+   "where_issuepilot_labels": {
+    "correct": 69,
+    "n": 73,
+    "accuracy": 0.9452,
+    "wilson": [
+     0.8674,
+     0.9785
+    ]
+   },
+   "where_issuepilot_abstains": {
+    "correct": 118,
+    "n": 154,
+    "accuracy": 0.7662,
+    "wilson": [
+     0.6934,
+     0.8261
+    ]
+   }
+  }
+ }
+}
